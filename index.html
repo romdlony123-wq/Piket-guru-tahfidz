@@ -966,7 +966,7 @@
       {
         kode_sesi: "S2",
         nama_sesi: "Piket Sholat Dhuha - Sesi 1",
-        kategori: "Dhuha • Gelombang 1",
+        kategori: "Dhuha • Sesi 1",
         default_waktu: "08.30 - 09.00",
         default_lokasi: "Musholla / Masjid Sekolah (Kelas Bawah)",
         headerColor: "bg-brutal-pink"
@@ -974,7 +974,7 @@
       {
         kode_sesi: "S3",
         nama_sesi: "Piket Sholat Dhuha - Sesi 2",
-        kategori: "Dhuha • Gelombang 2",
+        kategori: "Dhuha • Sesi 2",
         default_waktu: "09.15 - 09.45",
         default_lokasi: "Musholla / Masjid Sekolah (Kelas Atas)",
         headerColor: "bg-brutal-mint"
@@ -982,7 +982,7 @@
       {
         kode_sesi: "S4",
         nama_sesi: "Piket Sholat Dhuhur - Sesi 1",
-        kategori: "Dhuhur • Gelombang 1",
+        kategori: "Dhuhur • Sesi 1",
         default_waktu: "11.45 - 12.15",
         default_lokasi: "Area Wudhu & Saf Depan",
         headerColor: "bg-brutal-blue"
@@ -990,7 +990,7 @@
       {
         kode_sesi: "S5",
         nama_sesi: "Piket Sholat Dhuhur - Sesi 2",
-        kategori: "Dhuhur • Gelombang 2",
+        kategori: "Dhuhur • Sesi 2",
         default_waktu: "12.15 - 12.45",
         default_lokasi: "Masjid Utama & Ketertiban Jamaah",
         headerColor: "bg-brutal-yellow"
@@ -998,7 +998,7 @@
       {
         kode_sesi: "S6",
         nama_sesi: "Piket Sholat Dhuhur - Sesi 3",
-        kategori: "Dhuhur • Gelombang 3",
+        kategori: "Dhuhur • Sesi 3",
         default_waktu: "12.45 - 13.15",
         default_lokasi: "Area Sandal & Transisi Masuk Kelas",
         headerColor: "bg-brutal-pink"
@@ -1006,7 +1006,7 @@
       {
         kode_sesi: "S7",
         nama_sesi: "Piket Kepulangan - Sesi 1",
-        kategori: "Kepulangan • Gelombang 1",
+        kategori: "Kepulangan • Sesi 1",
         default_waktu: "14.00 - 14.30",
         default_lokasi: "Gerbang Penjemputan Kelas Bawah",
         headerColor: "bg-brutal-mint"
@@ -1014,7 +1014,7 @@
       {
         kode_sesi: "S8",
         nama_sesi: "Piket Kepulangan - Sesi 2",
-        kategori: "Kepulangan • Gelombang 2",
+        kategori: "Kepulangan • Sesi 2",
         default_waktu: "15.15 - 15.45",
         default_lokasi: "Gerbang Utama & Area Parkir",
         headerColor: "bg-brutal-blue"
@@ -1215,7 +1215,9 @@
           if (!GAS_URL || GAS_URL === "URL_WEB_APP_GAS") {
             throw new Error("GAS_URL belum dikonfigurasi pada index.html.");
           }
-          const response = await fetch(`${GAS_URL}?action=getPublicData`);
+          const response = await fetch(`${GAS_URL}?action=getPublicData&fresh=1&_t=${Date.now()}`, {
+            cache: "no-store"
+          });
           const result = await response.json();
           if (!result.success) {
             throw new Error(result.message || "Gagal mengambil data jadwal dari server.");
