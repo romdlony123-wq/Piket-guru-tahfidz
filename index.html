@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PiketGuru. — Sistem Jadwal Piket Harian Guru</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <meta name="description" content="Papan informasi dan manajemen jadwal piket guru harian (Senin - Jumat) meliputi Piket Kedatangan, Sholat Dhuha, Sholat Dhuhur, dan Kepulangan." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brutal: {
+              bg: '#F2EFF9',
+              surface: '#FFFFFF',
+              dark: '#18181B',
+              yellow: '#FDE047',
+              pink: '#F9A8D4',
+              mint: '#6EE7B7',
+              blue: '#93C5FD',
+              danger: '#FCA5A5',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & NEO-BRUTALISM SYSTEM
+       ============================================================ */
+    :root {
+      --color-bg: #F2EFF9;
+      --color-surface: #FFFFFF;
+      --color-dark: #18181B;
+      --color-border: #000000;
+      --color-yellow: #FDE047;
+      --color-pink: #F9A8D4;
+      --color-mint: #6EE7B7;
+      --color-blue: #93C5FD;
+      --color-danger: #FCA5A5;
+      --border-width: 2.5px;
+      --shadow-offset: 4px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--color-bg);
+      color: #09090B;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--color-bg);
+      color: #09090B;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Brutalist Borders & Hard Shadows */
+    .brutal-box {
+      border: var(--border-width) solid var(--color-border);
+      box-shadow: var(--shadow-offset) var(--shadow-offset) 0px var(--color-border);
+      border-radius: 0px;
+    }
+
+    .brutal-box-sm {
+      border: 2px solid var(--color-border);
+      box-shadow: 3px 3px 0px var(--color-border);
+      border-radius: 0px;
+    }
+
+    .brutal-card {
+      border: var(--border-width) solid var(--color-border);
+      box-shadow: 5px 5px 0px var(--color-border);
+      border-radius: 0px;
+      background-color: var(--color-surface);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .brutal-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px var(--color-border);
+    }
+
+    .brutal-btn {
+      border: var(--border-width) solid var(--color-border);
+      box-shadow: 4px 4px 0px var(--color-border);
+      border-radius: 0px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      user-select: none;
+    }
+
+    .brutal-btn:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px var(--color-border);
+    }
+
+    .brutal-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--color-border);
+    }
+
+    .brutal-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .brutal-btn-sm {
+      border: 2px solid var(--color-border);
+      box-shadow: 3px 3px 0px var(--color-border);
+      border-radius: 0px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+    }
+
+    .brutal-btn-sm:hover:not(:disabled) {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 4.5px 4.5px 0px var(--color-border);
+    }
+
+    .brutal-btn-sm:active:not(:disabled) {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0px var(--color-border);
+    }
+
+    .brutal-input {
+      border: 2.5px solid #000000;
+      border-radius: 0px;
+      background-color: #FFFFFF;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #09090B;
+      width: 100%;
+      outline: none;
+      transition: box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .brutal-input:focus {
+      background-color: #FEFCE8;
+      box-shadow: 4px 4px 0px #000000;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .brutal-card, .brutal-btn, .brutal-btn-sm {
+        transition: none;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EFF9;
+      border-left: 2px solid #000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FDE047;
+      border: 2px solid #000;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F9A8D4;
+    }
+
+    /* Print Styles for Weekly Matrix */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      header, #hero-section, #jadwal-harian, #guru-pengganti, #daftar-guru, footer, .no-print {
+        display: none !important;
+      }
+      #matriks-mingguan {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .brutal-box, .brutal-card {
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ============================================================
+       1. TOP FLOATING BOX NAVBAR (SESUAI REFERENSI)
+       ============================================================ -->
+  <header class="w-full pt-5 px-4 sm:px-6 sticky top-0 z-40">
+    <nav class="max-w-[1180px] mx-auto bg-white brutal-box px-4 sm:px-6 py-3 flex items-center justify-between gap-4" aria-label="Navigasi Utama">
+      <!-- Kiri: Brand Logo Box -->
+      <a href="#top" onclick="showGeneralView(event, '#top')" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-9 h-9 bg-brutal-yellow border-2 border-black flex items-center justify-center font-mono font-bold text-sm shadow-[2px_2px_0px_#000] group-hover:bg-brutal-pink transition-colors">
+          &lt;/&gt;
+        </div>
+        <div class="flex flex-col">
+          <span class="font-extrabold text-lg sm:text-xl tracking-tight leading-none">PiketGuru.</span>
+          <span class="text-[11px] font-mono font-bold text-zinc-600 hidden sm:inline">JADWAL PIKET HARIAN</span>
+        </div>
+      </a>
+
+      <!-- Tengah: Menu Links -->
+      <div class="hidden md:flex items-center gap-6 font-bold text-sm">
+        <a href="#jadwal-harian" onclick="showGeneralView(event, '#jadwal-harian')" class="hover:underline decoration-[2.5px] underline-offset-4">Jadwal Harian</a>
+        <button type="button" id="nav-btn-matriks" onclick="openWeeklyMatrixView()" class="hover:underline decoration-[2.5px] underline-offset-4 px-2.5 py-1 transition-colors">Matriks Mingguan</button>
+        <button type="button" id="nav-btn-pengganti" onclick="openSubstitutesView()" class="hover:underline decoration-[2.5px] underline-offset-4 px-2.5 py-1 transition-colors">Guru Pengganti</button>
+        <a href="#daftar-guru" onclick="showGeneralView(event, '#daftar-guru')" class="hover:underline decoration-[2.5px] underline-offset-4">Daftar Guru</a>
+      </div>
+
+      <!-- Kanan: Status Mode & Tombol Admin -->
+      <div class="flex items-center gap-2.5">
+        <span id="preview-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 bg-brutal-mint border-2 border-black font-mono text-[11px] font-bold">
+          MODE PREVIEW
+        </span>
+
+        <!-- Tombol Login (Saat Publik - Kecil & Sederhana) -->
+        <button id="btn-nav-login" type="button" onclick="openLoginModal()" title="Login Admin" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-zinc-600 bg-zinc-50 hover:bg-zinc-100 hover:text-black border border-zinc-400 hover:border-black transition-colors">
+          <i data-lucide="lock" class="w-3 h-3"></i>
+          <span>Admin</span>
+        </button>
+
+        <!-- Kontrol Admin (Saat Login) -->
+        <div id="nav-admin-controls" class="hidden items-center gap-2">
+          <span class="hidden sm:inline-flex items-center gap-1.5 bg-black text-brutal-yellow px-3 py-1.5 font-mono text-xs font-bold border-2 border-black">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span id="nav-admin-name">ADMIN</span>
+          </span>
+          <button type="button" onclick="openChangePasswordModal()" title="Ganti Password Admin" class="brutal-btn-sm bg-white p-2 text-sm">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="handleLogout()" class="brutal-btn-sm bg-brutal-danger px-3 py-2 text-xs sm:text-sm">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Quick Nav Strip -->
+    <div class="md:hidden max-w-[1180px] mx-auto mt-2 bg-white border-2 border-black shadow-[3px_3px_0px_#000] px-2.5 py-2 flex items-center justify-around text-[11px] font-extrabold gap-1">
+      <a href="#jadwal-harian" onclick="showGeneralView(event, '#jadwal-harian')" class="hover:underline">Jadwal</a>
+      <span class="text-zinc-400">|</span>
+      <button type="button" id="mobile-nav-btn-matriks" onclick="openWeeklyMatrixView()" class="hover:underline px-1.5 py-0.5">Matriks</button>
+      <span class="text-zinc-400">|</span>
+      <button type="button" id="mobile-nav-btn-pengganti" onclick="openSubstitutesView()" class="hover:underline px-1.5 py-0.5">Pengganti</button>
+      <span class="text-zinc-400">|</span>
+      <a href="#daftar-guru" onclick="showGeneralView(event, '#daftar-guru')" class="hover:underline">Daftar Guru</a>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       2. HERO SECTION (2-KOLOM ASIMETRIS SESUAI GAMBAR REFERENSI)
+       ============================================================ -->
+  <main id="top" class="flex-1">
+    <section id="hero-section" class="max-w-[1180px] mx-auto px-4 sm:px-6 pt-10 pb-14 md:pt-14 md:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+        <!-- Kolom Kiri (7 Kolom): Eyebrow Tag Miring + Headline Besar + CTA -->
+        <div class="lg:col-span-7 flex flex-col items-start">
+          <!-- Eyebrow Tag Miring Hijau Mint -->
+          <div class="inline-block bg-brutal-mint brutal-box-sm px-3.5 py-1.5 mb-6 -rotate-2">
+            <span class="font-bold text-xs sm:text-sm tracking-tight text-black">
+              Piket Harian Guru • Senin sampai Jumat
+            </span>
+          </div>
+
+          <!-- Headline Besar ExtraBold -->
+          <h1 class="text-4xl sm:text-5xl md:text-[58px] font-extrabold tracking-[-0.03em] leading-[1.06] text-zinc-950 mb-5">
+            Jadwal piket guru tertata rapi setiap hari.
+          </h1>
+
+          <!-- Deskripsi Cakupan Sesi -->
+          <p class="text-base sm:text-lg text-zinc-800 font-medium leading-relaxed max-w-xl mb-8">
+            Pantau petugas piket <strong>Kedatangan</strong>, <strong>Sholat Dhuha (Sesi 1 &amp; 2)</strong>, <strong>Sholat Dhuhur (Sesi 1, 2, 3)</strong>, hingga <strong>Kepulangan (Sesi 1 &amp; 2)</strong> dalam satu papan informasi yang jelas dan mudah dikelola.
+          </p>
+
+          <!-- Tombol CTA Utama & Sekunder -->
+          <div class="flex flex-wrap items-center gap-4">
+            <a href="#jadwal-harian" class="brutal-btn bg-brutal-yellow px-6 py-3.5 text-sm sm:text-base text-black">
+              <span>Lihat Jadwal Hari Ini</span>
+              <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+            </a>
+            <button type="button" id="hero-admin-cta" onclick="handleHeroAdminAction()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-black underline underline-offset-4 px-1 py-1 transition-colors">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span id="hero-admin-cta-text">Login Admin</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan (5 Kolom): Window Gelap Live Preview + 2 Mini Card Miring -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- Dark Window Card (Menyerupai Code Window di Referensi) -->
+          <div class="bg-brutal-dark brutal-box text-white overflow-hidden">
+            <!-- Window Top Bar -->
+            <div class="bg-white border-b-[2.5px] border-black px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#F87171] border-[1.5px] border-black inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-[#FDE047] border-[1.5px] border-black inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-[#4ADE80] border-[1.5px] border-black inline-block"></span>
+              </div>
+              <span class="font-mono text-[11px] font-bold text-black uppercase" id="hero-window-day">
+                RINGKASAN: SENIN
+              </span>
+            </div>
+
+            <!-- Window Content (Monospace Live Summary) -->
+            <div class="p-5 font-mono text-xs sm:text-[13px] leading-relaxed space-y-2" id="hero-live-code-box">
+              <div class="text-zinc-400">// Memuat ringkasan petugas piket aktif...</div>
+            </div>
+          </div>
+
+          <!-- 2 Mini Stat Cards Bawah (Pink & Biru Miring) -->
+          <div class="grid grid-cols-2 gap-4 pt-1">
+            <!-- Kartu Kiri: Pink -->
+            <div class="bg-brutal-pink brutal-box p-4 -rotate-1">
+              <div class="text-xs font-bold text-zinc-900 mb-1">Hari Terpilih</div>
+              <div id="hero-stat-day" class="text-xl sm:text-2xl font-extrabold tracking-tight text-black">
+                Senin
+              </div>
+              <div id="hero-stat-date" class="font-mono text-[11px] font-bold text-zinc-800 mt-1">
+                Jadwal Aktif
+              </div>
+            </div>
+
+            <!-- Kartu Kanan: Biru -->
+            <div class="bg-brutal-blue brutal-box p-4 rotate-1">
+              <div class="text-xs font-bold text-zinc-900 mb-1">Cakupan Piket</div>
+              <div class="text-xl sm:text-2xl font-extrabold tracking-tight text-black">
+                8 Sesi / Hari
+              </div>
+              <div id="hero-stat-assigned" class="font-mono text-[11px] font-bold text-zinc-800 mt-1">
+                0 Guru Terjadwal
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         4. JADWAL PIKET HARIAN (SENIN – JUMAT & 8 KARTU SESI)
+         ============================================================ -->
+    <section id="jadwal-harian" class="max-w-[1180px] mx-auto px-4 sm:px-6 py-14 md:py-16">
+      <!-- Header Section & Kontrol -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-white border-2 border-black px-3 py-1 font-mono text-xs font-bold mb-3 shadow-[2px_2px_0px_#000]">
+            <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+            <span>JADWAL OPERASIONAL HARIAN</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-black">
+            Jadwal Piket Hari <span id="active-day-heading" class="underline decoration-brutal-yellow decoration-[6px] underline-offset-4">Senin</span>
+          </h2>
+        </div>
+
+        <!-- Filter Pencarian Guru Cepat + Refresh -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="relative min-w-[230px] flex-1 sm:flex-initial">
+            <input
+              type="text"
+              id="search-teacher-input"
+              oninput="handleSearchFilter(this.value)"
+              placeholder="Cari nama guru piket..."
+              class="brutal-input !py-2 !pl-9 !pr-8 text-sm"
+            />
+            <i data-lucide="search" class="w-4 h-4 text-zinc-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <button
+              type="button"
+              id="clear-search-btn"
+              onclick="clearSearchFilter()"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-black font-bold text-xs"
+              title="Hapus pencarian"
+            >
+              ✕
+            </button>
+          </div>
+
+          <button type="button" onclick="refreshAllData()" class="brutal-btn-sm bg-white px-3.5 py-2 text-sm" title="Muat ulang data">
+            <i data-lucide="refresh-cw" class="w-4 h-4" id="refresh-icon"></i>
+            <span class="hidden sm:inline">Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Pemilih Hari: Senin - Jumat -->
+      <div class="flex flex-wrap items-center gap-2.5 mb-8" role="tablist" aria-label="Pilih Hari Piket">
+        <button type="button" data-day="Senin" onclick="selectDay('Senin')" class="day-tab brutal-btn-sm px-5 py-2.5 text-sm bg-white">
+          Senin
+        </button>
+        <button type="button" data-day="Selasa" onclick="selectDay('Selasa')" class="day-tab brutal-btn-sm px-5 py-2.5 text-sm bg-white">
+          Selasa
+        </button>
+        <button type="button" data-day="Rabu" onclick="selectDay('Rabu')" class="day-tab brutal-btn-sm px-5 py-2.5 text-sm bg-white">
+          Rabu
+        </button>
+        <button type="button" data-day="Kamis" onclick="selectDay('Kamis')" class="day-tab brutal-btn-sm px-5 py-2.5 text-sm bg-white">
+          Kamis
+        </button>
+        <button type="button" data-day="Jumat" onclick="selectDay('Jumat')" class="day-tab brutal-btn-sm px-5 py-2.5 text-sm bg-white">
+          Jumat
+        </button>
+
+        <!-- Banner Info Mode Admin -->
+        <div id="admin-helper-banner" class="hidden ml-auto bg-brutal-yellow border-2 border-black px-3.5 py-2 text-xs font-bold items-center gap-2 shadow-[3px_3px_0px_#000]">
+          <i data-lucide="edit-3" class="w-4 h-4"></i>
+          <span>Mode Admin Aktif: Klik "Atur Petugas Sesi" pada kartu untuk mengisi/mengubah guru.</span>
+        </div>
+      </div>
+
+      <!-- Loading Skeleton State -->
+      <div id="schedule-loading" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="brutal-box bg-white p-6 h-60 animate-pulse">
+          <div class="h-6 bg-zinc-200 w-1/3 mb-3"></div>
+          <div class="h-8 bg-zinc-300 w-2/3 mb-6"></div>
+          <div class="h-20 bg-zinc-100 w-full"></div>
+        </div>
+        <div class="brutal-box bg-white p-6 h-60 animate-pulse">
+          <div class="h-6 bg-zinc-200 w-1/3 mb-3"></div>
+          <div class="h-8 bg-zinc-300 w-2/3 mb-6"></div>
+          <div class="h-20 bg-zinc-100 w-full"></div>
+        </div>
+        <div class="brutal-box bg-white p-6 h-60 animate-pulse">
+          <div class="h-6 bg-zinc-200 w-1/3 mb-3"></div>
+          <div class="h-8 bg-zinc-300 w-2/3 mb-6"></div>
+          <div class="h-20 bg-zinc-100 w-full"></div>
+        </div>
+      </div>
+
+      <!-- Grid 8 Kartu Sesi Piket (Struktur Persis Kartu Bawah Gambar Referensi) -->
+      <div id="sessions-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Kartu Sesi akan di-render secara dinamis oleh JavaScript -->
+      </div>
+    </section>
+
+    <!-- ============================================================
+         5. MATRIKS REKAP MINGGUAN (SENIN – JUMAT SEKALIGUS)
+         ============================================================ -->
+    <section id="matriks-mingguan" class="hidden max-w-[1180px] mx-auto px-4 sm:px-6 py-10 md:py-14">
+      <div class="bg-white brutal-box p-5 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b-[2.5px] border-black">
+          <div>
+            <span class="inline-block bg-brutal-pink border-2 border-black px-2.5 py-0.5 font-mono text-xs font-bold mb-2">
+              REKAP LENGKAP 5 HARI
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Matriks Jadwal Piket Mingguan
+            </h2>
+            <p class="text-sm text-zinc-700 font-medium mt-1">
+              Perbandingan seluruh sesi piket dari hari Senin hingga Jumat dalam satu tampilan tabel.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 no-print">
+            <button type="button" onclick="showGeneralView(null, '#top')" class="brutal-btn-sm bg-white px-4 py-2.5 text-sm">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Kembali</span>
+            </button>
+            <button type="button" onclick="window.print()" class="brutal-btn-sm bg-brutal-yellow px-4 py-2.5 text-sm">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Cetak Jadwal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Responsive Horizontal Scroll Table -->
+        <div class="overflow-x-auto border-[2.5px] border-black">
+          <table class="w-full border-collapse text-left min-w-[920px]">
+            <thead>
+              <tr class="bg-black text-white font-mono text-xs uppercase">
+                <th class="p-3.5 border-r-2 border-zinc-700 w-[210px]">Sesi &amp; Waktu</th>
+                <th class="p-3.5 border-r-2 border-zinc-700">Senin</th>
+                <th class="p-3.5 border-r-2 border-zinc-700">Selasa</th>
+                <th class="p-3.5 border-r-2 border-zinc-700">Rabu</th>
+                <th class="p-3.5 border-r-2 border-zinc-700">Kamis</th>
+                <th class="p-3.5">Jumat</th>
+              </tr>
+            </thead>
+            <tbody id="weekly-matrix-body" class="divide-y-[2px] divide-black text-sm">
+              <!-- Diisi oleh JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         6. DAFTAR GURU PENGGANTI & ALASAN PENGGANTIAN (HALAMAN KHUSUS)
+         ============================================================ -->
+    <section id="guru-pengganti" class="hidden max-w-[1180px] mx-auto px-4 sm:px-6 py-10 md:py-14">
+      <div class="bg-white brutal-box p-5 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b-[2.5px] border-black">
+          <div>
+            <span class="inline-block bg-brutal-yellow border-2 border-black px-2.5 py-0.5 font-mono text-xs font-bold mb-2">
+              INFO PENGGANTIAN PIKET
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Daftar Guru Pengganti (<span id="total-substitutes-count">0</span>)
+            </h2>
+            <p class="text-sm text-zinc-700 font-medium mt-1">
+              Daftar guru yang berhalangan piket beserta guru pengganti dan alasan penggantiannya.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 no-print">
+            <button type="button" onclick="showGeneralView(null, '#top')" class="brutal-btn-sm bg-white px-4 py-2.5 text-sm">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Kembali</span>
+            </button>
+            <div id="substitute-admin-actions" class="hidden items-center gap-3">
+              <button type="button" onclick="openSubstituteModal()" class="brutal-btn-sm bg-brutal-yellow px-4 py-2.5 text-sm">
+                <i data-lucide="repeat" class="w-4 h-4"></i>
+                <span>Tambah Pengganti</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid Daftar Guru Pengganti -->
+        <div id="substitutes-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Diisi oleh JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         7. DAFTAR MASTER GURU PIKET
+         ============================================================ -->
+    <section id="daftar-guru" class="max-w-[1180px] mx-auto px-4 sm:px-6 pt-6 pb-20">
+      <div class="bg-white brutal-box p-5 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b-[2.5px] border-black">
+          <div>
+            <span class="inline-block bg-brutal-blue border-2 border-black px-2.5 py-0.5 font-mono text-xs font-bold mb-2">
+              DIREKTORI PETUGAS
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Daftar Guru Piket (<span id="total-teachers-count">0</span>)
+            </h2>
+            <p class="text-sm text-zinc-700 font-medium mt-1">
+              Daftar guru yang terdaftar untuk penugasan piket harian. Klik nama guru untuk menyorot jadwalnya.
+            </p>
+          </div>
+
+          <div id="teacher-admin-actions" class="hidden items-center gap-3">
+            <button type="button" onclick="openTeacherModal()" class="brutal-btn-sm bg-brutal-mint px-4 py-2.5 text-sm">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Tambah Guru Baru</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid Daftar Guru -->
+        <div id="teachers-list-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <!-- Diisi oleh JavaScript -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       FOOTER NEO-BRUTALIST
+       ============================================================ -->
+  <footer class="bg-black text-white border-t-[2.5px] border-black py-8 px-4 sm:px-6">
+    <div class="max-w-[1180px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div class="flex items-center gap-3">
+        <span class="bg-brutal-yellow text-black font-mono font-bold px-2.5 py-1 border border-white text-xs">
+          PiketGuru.
+        </span>
+        <span class="text-zinc-300 font-medium">Sistem Informasi Jadwal Piket Guru Harian</span>
+      </div>
+      <div class="font-mono text-xs text-zinc-400">
+        Kedatangan • Dhuha (1-2) • Dhuhur (1-3) • Kepulangan (1-2)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       MODAL 1: EDITOR PETUGAS SESI (MULTI-GURU PER SESI - ADMIN)
+       ============================================================ -->
+  <div id="modal-session-editor" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+    <div class="bg-white brutal-box w-full max-w-2xl my-8 overflow-hidden">
+      <!-- Modal Header -->
+      <div id="editor-modal-header" class="bg-brutal-yellow border-b-[2.5px] border-black px-6 py-4 flex items-center justify-between">
+        <div>
+          <span id="editor-modal-badge" class="font-mono text-xs font-bold uppercase tracking-wider text-black">
+            SENIN • SESI S1
+          </span>
+          <h3 id="editor-modal-title" class="text-xl sm:text-2xl font-extrabold text-black">
+            Atur Petugas Piket Kedatangan
+          </h3>
+        </div>
+        <button type="button" onclick="closeSessionEditorModal()" class="w-9 h-9 bg-white border-2 border-black flex items-center justify-center font-extrabold hover:bg-brutal-danger transition-colors" aria-label="Tutup modal">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <form id="form-session-editor" onsubmit="handleSaveSessionDuty(event)" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="edit-hari" />
+        <input type="hidden" id="edit-kode-sesi" />
+
+        <!-- Waktu & Lokasi Tugas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="edit-waktu" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5">
+              Rentang Waktu Piket
+            </label>
+            <input type="text" id="edit-waktu" class="brutal-input font-mono text-sm" placeholder="Contoh: 06.30 - 07.15" required />
+          </div>
+          <div>
+            <label for="edit-lokasi" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5">
+              Area / Keterangan Tugas
+            </label>
+            <input type="text" id="edit-lokasi" class="brutal-input text-sm" placeholder="Contoh: Gerbang Utama & Halaman" required />
+          </div>
+        </div>
+
+        <!-- Guru Terpilih Saat Ini (Chips) -->
+        <div class="bg-[#F2EFF9] border-2 border-black p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-extrabold uppercase tracking-wide">
+              Guru Bertugas di Sesi Ini (<span id="selected-teachers-count">0</span> Guru)
+            </span>
+            <button type="button" onclick="clearSelectedSessionTeachers()" class="text-xs font-bold text-red-700 hover:underline">
+              Kosongkan Semua
+            </button>
+          </div>
+          <div id="selected-teachers-chips" class="flex flex-wrap gap-2 min-h-[38px] items-center">
+            <!-- Chips guru terpilih dirender JS -->
+          </div>
+        </div>
+
+        <!-- Tambah Guru Cepat (Jika nama belum ada di daftar) -->
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wide mb-1.5">
+            Tambah Nama Guru Langsung (Ketik lalu tekan Tambah)
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="quick-add-teacher-input" class="brutal-input text-sm" placeholder="Ketik nama guru baru, misal: Ust. Salman Al-Farisi" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddTeacherToSession();}" />
+            <button type="button" onclick="quickAddTeacherToSession()" class="brutal-btn-sm bg-brutal-mint px-4 py-2 text-xs sm:text-sm whitespace-nowrap">
+              + Tambah
+            </button>
+          </div>
+        </div>
+
+        <!-- Checklist Multi-Pilih dari Master Guru -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+            <label class="text-xs font-extrabold uppercase tracking-wide">
+              Pilih Beberapa Guru dari Daftar Master:
+            </label>
+            <input type="text" id="modal-teacher-search" oninput="renderModalTeacherChecklist()" placeholder="Filter nama guru..." class="brutal-input !py-1.5 !px-3 text-xs sm:w-56" />
+          </div>
+
+          <div id="modal-teacher-checklist" class="border-2 border-black max-h-52 overflow-y-auto divide-y divide-zinc-200 bg-white">
+            <!-- Checkbox list dirender JS -->
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="pt-3 border-t-2 border-black flex flex-wrap items-center justify-end gap-3">
+          <button type="button" onclick="closeSessionEditorModal()" class="brutal-btn-sm bg-white px-5 py-2.5 text-sm">
+            Batal
+          </button>
+          <button type="submit" id="btn-save-session" class="brutal-btn bg-brutal-yellow px-6 py-2.5 text-sm">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan Jadwal Sesi</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: DETAIL SESI (UNTUK PENGUNJUNG PUBLIK)
+       ============================================================ -->
+  <div id="modal-session-detail" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white brutal-box w-full max-w-lg overflow-hidden">
+      <div id="detail-modal-header" class="bg-brutal-blue border-b-[2.5px] border-black px-6 py-4 flex items-center justify-between">
+        <div>
+          <span id="detail-modal-badge" class="font-mono text-xs font-bold uppercase text-black">SENIN • 06.30 - 07.15</span>
+          <h3 id="detail-modal-title" class="text-xl font-extrabold text-black">Piket Kedatangan</h3>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="w-8 h-8 bg-white border-2 border-black flex items-center justify-center font-extrabold hover:bg-brutal-danger">
+          ✕
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <div class="text-xs font-mono font-bold text-zinc-600 uppercase">Area / Keterangan Tugas</div>
+          <p id="detail-modal-lokasi" class="font-bold text-base mt-0.5">-</p>
+        </div>
+        <div>
+          <div class="text-xs font-mono font-bold text-zinc-600 uppercase mb-2">Daftar Guru Bertugas</div>
+          <div id="detail-modal-teachers" class="flex flex-wrap gap-2">
+            <!-- Chips -->
+          </div>
+        </div>
+        <div class="pt-4 border-t-2 border-black flex items-center justify-between gap-3">
+          <button type="button" onclick="switchFromDetailToAdmin()" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600 hover:text-black border border-zinc-400 hover:border-black bg-zinc-50 px-2.5 py-1.5 transition-colors">
+            <i data-lucide="lock" class="w-3 h-3"></i>
+            <span>Edit (Admin)</span>
+          </button>
+          <button type="button" onclick="closeDetailModal()" class="brutal-btn-sm bg-white px-4 py-2 text-xs">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3: LOGIN ADMIN (RINGKAS & MINIMALIS)
+       ============================================================ -->
+  <div id="modal-login" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+    <div class="bg-white brutal-box w-full max-w-[340px] overflow-hidden">
+      <div class="bg-zinc-100 border-b-2 border-black px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 text-zinc-700"></i>
+          <h3 id="login-modal-title" class="text-sm font-extrabold">Login Admin</h3>
+        </div>
+        <button type="button" onclick="closeLoginModal()" class="w-7 h-7 bg-white border border-black flex items-center justify-center text-xs font-extrabold hover:bg-brutal-danger transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <form id="form-login" onsubmit="handleLoginSubmit(event)" class="p-4 space-y-3">
+        <div id="preview-login-hint" class="bg-brutal-mint/70 border border-black p-2.5 text-[11px] font-medium leading-snug">
+          <strong>Preview:</strong> user <code class="font-mono font-bold bg-white px-1 border border-black">admin</code> • pass <code class="font-mono font-bold bg-white px-1 border border-black">123456</code>
+        </div>
+
+        <div>
+          <label for="login-username" class="block text-[11px] font-extrabold uppercase mb-1">Username</label>
+          <input type="text" id="login-username" class="brutal-input !py-2 !px-3 text-xs" placeholder="Username admin" required autocomplete="username" />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-[11px] font-extrabold uppercase mb-1">Password</label>
+          <input type="password" id="login-password" class="brutal-input !py-2 !px-3 text-xs" placeholder="Password" required autocomplete="current-password" />
+        </div>
+
+        <div id="login-error-box" class="hidden bg-brutal-danger border border-black p-2.5 text-[11px] font-bold text-black"></div>
+
+        <div class="pt-1 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeLoginModal()" class="brutal-btn-sm bg-white px-3 py-1.5 text-xs">
+            Batal
+          </button>
+          <button type="submit" id="btn-submit-login" class="brutal-btn-sm bg-black text-white px-4 py-1.5 text-xs">
+            <span>Masuk</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 4: TAMBAH / EDIT MASTER GURU (ADMIN)
+       ============================================================ -->
+  <div id="modal-teacher" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white brutal-box w-full max-w-md overflow-hidden">
+      <div class="bg-brutal-mint border-b-[2.5px] border-black px-6 py-4 flex items-center justify-between">
+        <h3 id="teacher-modal-title" class="text-xl font-extrabold">Tambah Guru Baru</h3>
+        <button type="button" onclick="closeTeacherModal()" class="w-8 h-8 bg-white border-2 border-black flex items-center justify-center font-extrabold hover:bg-brutal-danger">
+          ✕
+        </button>
+      </div>
+
+      <form id="form-teacher" onsubmit="handleSaveTeacher(event)" class="p-6 space-y-4">
+        <input type="hidden" id="teacher-id" />
+        <div>
+          <label for="teacher-name" class="block text-xs font-extrabold uppercase mb-1.5">Nama Lengkap Guru &amp; Gelar</label>
+          <input type="text" id="teacher-name" class="brutal-input" placeholder="Contoh: Ust. Ahmad Fauzi, S.Pd." required />
+        </div>
+        <div>
+          <label for="teacher-unit" class="block text-xs font-extrabold uppercase mb-1.5">Keterangan / Jabatan / Mapel</label>
+          <input type="text" id="teacher-unit" class="brutal-input" placeholder="Contoh: Guru PAI / Wali Kelas 4A" />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeTeacherModal()" class="brutal-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+          <button type="submit" id="btn-save-teacher" class="brutal-btn bg-brutal-yellow px-5 py-2 text-sm">Simpan Data Guru</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 4B: TAMBAH / EDIT GURU PENGGANTI (ADMIN)
+       ============================================================ -->
+  <div id="modal-substitute" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="substitute-modal-title">
+    <div class="bg-white brutal-box w-full max-w-lg my-6 overflow-hidden">
+      <div class="bg-brutal-yellow border-b-[2.5px] border-black px-6 py-4 flex items-center justify-between">
+        <h3 id="substitute-modal-title" class="text-xl font-extrabold">Tambah Guru Pengganti</h3>
+        <button type="button" onclick="closeSubstituteModal()" class="w-8 h-8 bg-white border-2 border-black flex items-center justify-center font-extrabold hover:bg-brutal-danger">
+          ✕
+        </button>
+      </div>
+
+      <form id="form-substitute" onsubmit="handleSaveSubstitute(event)" class="p-6 space-y-4">
+        <input type="hidden" id="substitute-id" />
+        <datalist id="substitute-teachers-datalist"></datalist>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="substitute-date" class="block text-xs font-extrabold uppercase mb-1.5">Tanggal</label>
+            <input type="date" id="substitute-date" onchange="syncSubstituteDayFromDate()" class="brutal-input text-sm font-mono" required />
+          </div>
+          <div>
+            <label for="substitute-day" class="block text-xs font-extrabold uppercase mb-1.5">Hari</label>
+            <select id="substitute-day" class="brutal-input text-sm font-bold" required>
+              <option value="Senin">Senin</option>
+              <option value="Selasa">Selasa</option>
+              <option value="Rabu">Rabu</option>
+              <option value="Kamis">Kamis</option>
+              <option value="Jumat">Jumat</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="substitute-original-teacher" class="block text-xs font-extrabold uppercase mb-1.5">Guru yang Digantikan</label>
+          <input type="text" id="substitute-original-teacher" list="substitute-teachers-datalist" class="brutal-input text-sm" placeholder="Pilih atau ketik nama guru..." required />
+        </div>
+
+        <div>
+          <label for="substitute-replacement-teacher" class="block text-xs font-extrabold uppercase mb-1.5">Guru Pengganti</label>
+          <input type="text" id="substitute-replacement-teacher" list="substitute-teachers-datalist" class="brutal-input text-sm" placeholder="Pilih atau ketik nama pengganti..." required />
+        </div>
+
+        <div>
+          <label for="substitute-reason" class="block text-xs font-extrabold uppercase mb-1.5">Alasan Digantikan</label>
+          <textarea id="substitute-reason" rows="2" class="brutal-input text-sm" placeholder="Contoh: Sakit, Izin urusan keluarga, Dinas luar..." required></textarea>
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setSubstituteReasonQuick('Sakit')" class="px-2 py-0.5 text-[11px] font-bold border border-black bg-[#FAF8FE] hover:bg-brutal-yellow">Sakit</button>
+            <button type="button" onclick="setSubstituteReasonQuick('Izin Keluarga')" class="px-2 py-0.5 text-[11px] font-bold border border-black bg-[#FAF8FE] hover:bg-brutal-yellow">Izin Keluarga</button>
+            <button type="button" onclick="setSubstituteReasonQuick('Tugas / Dinas Luar')" class="px-2 py-0.5 text-[11px] font-bold border border-black bg-[#FAF8FE] hover:bg-brutal-yellow">Tugas / Dinas Luar</button>
+            <button type="button" onclick="setSubstituteReasonQuick('Pelatihan / Workshop')" class="px-2 py-0.5 text-[11px] font-bold border border-black bg-[#FAF8FE] hover:bg-brutal-yellow">Pelatihan / Workshop</button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeSubstituteModal()" class="brutal-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+          <button type="submit" id="btn-save-substitute" class="brutal-btn bg-brutal-yellow px-5 py-2 text-sm">Simpan Pengganti</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 5: GANTI PASSWORD ADMIN
+       ============================================================ -->
+  <div id="modal-change-password" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white brutal-box w-full max-w-md overflow-hidden">
+      <div class="bg-brutal-pink border-b-[2.5px] border-black px-6 py-4 flex items-center justify-between">
+        <h3 class="text-xl font-extrabold">Ganti Password Admin</h3>
+        <button type="button" onclick="closeChangePasswordModal()" class="w-8 h-8 bg-white border-2 border-black flex items-center justify-center font-extrabold hover:bg-brutal-danger">
+          ✕
+        </button>
+      </div>
+
+      <form id="form-change-password" onsubmit="handleChangePassword(event)" class="p-6 space-y-4">
+        <div>
+          <label for="old-password" class="block text-xs font-extrabold uppercase mb-1.5">Password Lama</label>
+          <input type="password" id="old-password" class="brutal-input" required />
+        </div>
+        <div>
+          <label for="new-password" class="block text-xs font-extrabold uppercase mb-1.5">Password Baru (Minimal 6 karakter)</label>
+          <input type="password" id="new-password" class="brutal-input" minlength="6" required />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeChangePasswordModal()" class="brutal-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+          <button type="submit" id="btn-save-password" class="brutal-btn bg-black text-white px-5 py-2 text-sm">Perbarui Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 6: KONFIRMASI KUSTOM (PENGGANTI CONFIRM() BAWAAN)
+       ============================================================ -->
+  <div id="modal-confirm" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white brutal-box w-full max-w-sm overflow-hidden">
+      <div class="bg-brutal-danger border-b-[2.5px] border-black px-5 py-3.5 flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        <h3 id="confirm-title" class="text-lg font-extrabold">Konfirmasi Tindakan</h3>
+      </div>
+      <div class="p-5 space-y-5">
+        <p id="confirm-message" class="text-sm font-semibold text-zinc-800">Apakah Anda yakin?</p>
+        <div class="flex items-center justify-end gap-3">
+          <button type="button" onclick="closeConfirmModal(false)" class="brutal-btn-sm bg-white px-4 py-2 text-sm">Batal</button>
+          <button type="button" onclick="closeConfirmModal(true)" class="brutal-btn-sm bg-brutal-danger px-4 py-2 text-sm">Ya, Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TOAST NOTIFICATION CONTAINER
+       ============================================================ -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ============================================================
+       JAVASCRIPT APPLICATION LOGIC
+       ============================================================ -->
+  <script>
+    // ==========================================
+    // KONFIGURASI APLIKASI
+    // ==========================================
+
+    // true  = Preview dengan data dummy
+    // false = Production menggunakan GAS API
+    const IS_PREVIEW = false;
+
+    // URL Web App Google Apps Script
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyiT-8qu7wb2xj0KQ52Mdj6xcSFchMXLoH_TSFPmg1rYA2Nv47ISYIj7ddZlfxhZ_dc/exec";
+
+    // ==========================================
+    // KONSTANTA STRUKTUR SESI & HARI
+    // ==========================================
+    const DAYS_LIST = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
+
+    const SESSION_DEFINITIONS = [
+      {
+        kode_sesi: "S1",
+        nama_sesi: "Piket Kedatangan",
+        kategori: "Sesi Pagi",
+        default_waktu: "06.30 - 07.15",
+        default_lokasi: "Gerbang Utama & Penyambutan Siswa",
+        headerColor: "bg-brutal-yellow"
+      },
+      {
+        kode_sesi: "S2",
+        nama_sesi: "Piket Sholat Dhuha - Sesi 1",
+        kategori: "Dhuha • Gelombang 1",
+        default_waktu: "08.30 - 09.00",
+        default_lokasi: "Musholla / Masjid Sekolah (Kelas Bawah)",
+        headerColor: "bg-brutal-pink"
+      },
+      {
+        kode_sesi: "S3",
+        nama_sesi: "Piket Sholat Dhuha - Sesi 2",
+        kategori: "Dhuha • Gelombang 2",
+        default_waktu: "09.15 - 09.45",
+        default_lokasi: "Musholla / Masjid Sekolah (Kelas Atas)",
+        headerColor: "bg-brutal-mint"
+      },
+      {
+        kode_sesi: "S4",
+        nama_sesi: "Piket Sholat Dhuhur - Sesi 1",
+        kategori: "Dhuhur • Gelombang 1",
+        default_waktu: "11.45 - 12.15",
+        default_lokasi: "Area Wudhu & Saf Depan",
+        headerColor: "bg-brutal-blue"
+      },
+      {
+        kode_sesi: "S5",
+        nama_sesi: "Piket Sholat Dhuhur - Sesi 2",
+        kategori: "Dhuhur • Gelombang 2",
+        default_waktu: "12.15 - 12.45",
+        default_lokasi: "Masjid Utama & Ketertiban Jamaah",
+        headerColor: "bg-brutal-yellow"
+      },
+      {
+        kode_sesi: "S6",
+        nama_sesi: "Piket Sholat Dhuhur - Sesi 3",
+        kategori: "Dhuhur • Gelombang 3",
+        default_waktu: "12.45 - 13.15",
+        default_lokasi: "Area Sandal & Transisi Masuk Kelas",
+        headerColor: "bg-brutal-pink"
+      },
+      {
+        kode_sesi: "S7",
+        nama_sesi: "Piket Kepulangan - Sesi 1",
+        kategori: "Kepulangan • Gelombang 1",
+        default_waktu: "14.00 - 14.30",
+        default_lokasi: "Gerbang Penjemputan Kelas Bawah",
+        headerColor: "bg-brutal-mint"
+      },
+      {
+        kode_sesi: "S8",
+        nama_sesi: "Piket Kepulangan - Sesi 2",
+        kategori: "Kepulangan • Gelombang 2",
+        default_waktu: "15.15 - 15.45",
+        default_lokasi: "Gerbang Utama & Area Parkir",
+        headerColor: "bg-brutal-blue"
+      }
+    ];
+
+    // ==========================================
+    // STATE APLIKASI GLOBAL
+    // ==========================================
+    const appState = {
+      selectedDay: detectInitialDay(),
+      searchQuery: "",
+      schedules: [], // Array 40 item (5 hari x 8 sesi)
+      teachers: [],  // Array master guru
+      substitutes: [], // Array daftar guru pengganti & alasan
+      adminSession: null, // { token, username, nama_lengkap, role }
+      editingSessionTeachers: [], // Buffer multi-guru saat modal editor terbuka
+      detailModalContext: null, // { hari, kode_sesi }
+      confirmCallback: null
+    };
+
+    // ==========================================
+    // DATA DUMMY TERISOLASI (HANYA UNTUK IS_PREVIEW = true)
+    // ==========================================
+    function createInitialDummyData() {
+      const dummyTeachers = [
+        { id_guru: "GR-01", nama_guru: "Ust. Ahmad Fauzi, S.Pd.I", unit_mapel: "Koordinator Keagamaan", status: "Aktif" },
+        { id_guru: "GR-02", nama_guru: "Bu Rina Wulandari, S.Pd", unit_mapel: "Wali Kelas 1A", status: "Aktif" },
+        { id_guru: "GR-03", nama_guru: "Pak Budi Santoso, M.Pd", unit_mapel: "Guru PJOK", status: "Aktif" },
+        { id_guru: "GR-04", nama_guru: "Bu Siti Aminah, S.Pd", unit_mapel: "Wali Kelas 2B", status: "Aktif" },
+        { id_guru: "GR-05", nama_guru: "Ust. Hendra Wijaya, Lc", unit_mapel: "Guru Tahfidz", status: "Aktif" },
+        { id_guru: "GR-06", nama_guru: "Bu Dewi Kartika, S.Si", unit_mapel: "Guru IPA", status: "Aktif" },
+        { id_guru: "GR-07", nama_guru: "Pak Dimas Pratama, S.Kom", unit_mapel: "Guru Informatika", status: "Aktif" },
+        { id_guru: "GR-08", nama_guru: "Bu Nurul Hidayah, S.Pd", unit_mapel: "Wali Kelas 3A", status: "Aktif" },
+        { id_guru: "GR-09", nama_guru: "Pak Ridwan Kamilin, S.Pd", unit_mapel: "Guru Matematika", status: "Aktif" },
+        { id_guru: "GR-10", nama_guru: "Bu Melati Kusuma, S.Pd", unit_mapel: "Guru Bahasa Inggris", status: "Aktif" },
+        { id_guru: "GR-11", nama_guru: "Ust. Lukman Hakim, S.Ag", unit_mapel: "Guru PAI", status: "Aktif" },
+        { id_guru: "GR-12", nama_guru: "Bu Fitriani Rahma, S.Pd", unit_mapel: "Wali Kelas 5B", status: "Aktif" }
+      ];
+
+      const presetAssignments = {
+        "Senin-S1": ["Ust. Ahmad Fauzi, S.Pd.I", "Bu Rina Wulandari, S.Pd", "Pak Budi Santoso, M.Pd"],
+        "Senin-S2": ["Bu Siti Aminah, S.Pd", "Bu Nurul Hidayah, S.Pd"],
+        "Senin-S3": ["Ust. Hendra Wijaya, Lc", "Pak Ridwan Kamilin, S.Pd"],
+        "Senin-S4": ["Ust. Lukman Hakim, S.Ag", "Bu Dewi Kartika, S.Si"],
+        "Senin-S5": ["Pak Dimas Pratama, S.Kom", "Bu Melati Kusuma, S.Pd"],
+        "Senin-S6": ["Ust. Ahmad Fauzi, S.Pd.I", "Bu Fitriani Rahma, S.Pd"],
+        "Senin-S7": ["Bu Rina Wulandari, S.Pd", "Bu Siti Aminah, S.Pd"],
+        "Senin-S8": ["Pak Budi Santoso, M.Pd", "Pak Dimas Pratama, S.Kom"],
+
+        "Selasa-S1": ["Pak Dimas Pratama, S.Kom", "Bu Dewi Kartika, S.Si", "Bu Nurul Hidayah, S.Pd"],
+        "Selasa-S2": ["Bu Melati Kusuma, S.Pd", "Bu Rina Wulandari, S.Pd"],
+        "Selasa-S3": ["Ust. Lukman Hakim, S.Ag", "Bu Fitriani Rahma, S.Pd"],
+        "Selasa-S4": ["Ust. Hendra Wijaya, Lc", "Pak Budi Santoso, M.Pd"],
+        "Selasa-S5": ["Pak Ridwan Kamilin, S.Pd", "Bu Siti Aminah, S.Pd"],
+        "Selasa-S6": ["Ust. Ahmad Fauzi, S.Pd.I", "Bu Dewi Kartika, S.Si"],
+        "Selasa-S7": ["Bu Nurul Hidayah, S.Pd", "Bu Melati Kusuma, S.Pd"],
+        "Selasa-S8": ["Pak Ridwan Kamilin, S.Pd", "Ust. Lukman Hakim, S.Ag"],
+
+        "Rabu-S1": ["Ust. Hendra Wijaya, Lc", "Bu Siti Aminah, S.Pd", "Pak Ridwan Kamilin, S.Pd"],
+        "Rabu-S2": ["Bu Fitriani Rahma, S.Pd", "Bu Dewi Kartika, S.Si"],
+        "Rabu-S3": ["Ust. Ahmad Fauzi, S.Pd.I", "Pak Dimas Pratama, S.Kom"],
+        "Rabu-S4": ["Bu Rina Wulandari, S.Pd", "Bu Nurul Hidayah, S.Pd"],
+        "Rabu-S5": ["Ust. Lukman Hakim, S.Ag", "Bu Melati Kusuma, S.Pd"],
+        "Rabu-S6": ["Pak Budi Santoso, M.Pd", "Bu Siti Aminah, S.Pd"],
+        "Rabu-S7": ["Bu Dewi Kartika, S.Si", "Bu Fitriani Rahma, S.Pd"],
+        "Rabu-S8": ["Ust. Hendra Wijaya, Lc", "Pak Budi Santoso, M.Pd"],
+
+        "Kamis-S1": ["Bu Melati Kusuma, S.Pd", "Ust. Lukman Hakim, S.Ag", "Bu Fitriani Rahma, S.Pd"],
+        "Kamis-S2": ["Bu Rina Wulandari, S.Pd", "Pak Budi Santoso, M.Pd"],
+        "Kamis-S3": ["Pak Dimas Pratama, S.Kom", "Bu Nurul Hidayah, S.Pd"],
+        "Kamis-S4": ["Ust. Ahmad Fauzi, S.Pd.I", "Pak Ridwan Kamilin, S.Pd"],
+        "Kamis-S5": ["Bu Dewi Kartika, S.Si", "Ust. Hendra Wijaya, Lc"],
+        "Kamis-S6": ["Bu Siti Aminah, S.Pd", "Bu Melati Kusuma, S.Pd"],
+        "Kamis-S7": ["Ust. Lukman Hakim, S.Ag", "Bu Rina Wulandari, S.Pd"],
+        "Kamis-S8": ["Pak Dimas Pratama, S.Kom", "Pak Ridwan Kamilin, S.Pd"],
+
+        "Jumat-S1": ["Pak Budi Santoso, M.Pd", "Bu Nurul Hidayah, S.Pd", "Ust. Ahmad Fauzi, S.Pd.I"],
+        "Jumat-S2": ["Bu Siti Aminah, S.Pd", "Bu Melati Kusuma, S.Pd"],
+        "Jumat-S3": ["Ust. Hendra Wijaya, Lc", "Bu Fitriani Rahma, S.Pd"],
+        "Jumat-S4": ["Ust. Lukman Hakim, S.Ag", "Pak Dimas Pratama, S.Kom"],
+        "Jumat-S5": ["Pak Ridwan Kamilin, S.Pd", "Bu Dewi Kartika, S.Si"],
+        "Jumat-S6": ["Ust. Ahmad Fauzi, S.Pd.I", "Bu Rina Wulandari, S.Pd"],
+        "Jumat-S7": ["Bu Fitriani Rahma, S.Pd", "Bu Nurul Hidayah, S.Pd"],
+        "Jumat-S8": ["Pak Budi Santoso, M.Pd", "Ust. Hendra Wijaya, Lc"]
+      };
+
+      const schedules = [];
+      DAYS_LIST.forEach((hari) => {
+        SESSION_DEFINITIONS.forEach((def) => {
+          const id = `${hari}-${def.kode_sesi}`;
+          schedules.push({
+            id_jadwal: id,
+            hari: hari,
+            kode_sesi: def.kode_sesi,
+            nama_sesi: def.nama_sesi,
+            waktu: def.default_waktu,
+            lokasi_tugas: def.default_lokasi,
+            daftar_guru: presetAssignments[id] ? [...presetAssignments[id]] : [],
+            updated_at: new Date().toISOString(),
+            updated_by: "system"
+          });
+        });
+      });
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const dummySubstitutes = [
+        {
+          id_pengganti: "PG-01",
+          tanggal: todayIso,
+          hari: "Senin",
+          guru_awal: "Pak Budi Santoso, M.Pd",
+          guru_pengganti: "Ust. Lukman Hakim, S.Ag",
+          alasan: "Tugas luar mendampingi lomba olahraga",
+          status: "Aktif",
+          updated_at: new Date().toISOString(),
+          updated_by: "system"
+        },
+        {
+          id_pengganti: "PG-02",
+          tanggal: todayIso,
+          hari: "Selasa",
+          guru_awal: "Bu Melati Kusuma, S.Pd",
+          guru_pengganti: "Bu Fitriani Rahma, S.Pd",
+          alasan: "Sakit (istirahat di rumah)",
+          status: "Aktif",
+          updated_at: new Date().toISOString(),
+          updated_by: "system"
+        }
+      ];
+
+      return { teachers: dummyTeachers, schedules, substitutes: dummySubstitutes };
+    }
+
+    // ==========================================
+    // INISIALISASI APLIKASI
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", () => {
+      initUIState();
+      loadApplicationData();
+    });
+
+    function detectInitialDay() {
+      const dayIndex = new Date().getDay(); // 0 = Minggu, 1 = Senin ... 6 = Sabtu
+      const map = { 1: "Senin", 2: "Selasa", 3: "Rabu", 4: "Kamis", 5: "Jumat" };
+      return map[dayIndex] || "Senin";
+    }
+
+    function initUIState() {
+      // Tampilkan atau sembunyikan indikator Mode Preview
+      const previewBadge = document.getElementById("preview-badge");
+      const previewHint = document.getElementById("preview-login-hint");
+      if (!IS_PREVIEW) {
+        if (previewBadge) previewBadge.classList.add("hidden");
+        if (previewHint) previewHint.classList.add("hidden");
+      } else {
+        if (previewBadge) previewBadge.classList.remove("hidden");
+      }
+
+      // Pulihkan session admin dari localStorage jika ada
+      try {
+        const savedSession = localStorage.getItem("piketguru_admin_session");
+        if (savedSession) {
+          appState.adminSession = JSON.parse(savedSession);
+        }
+      } catch (err) {
+        localStorage.removeItem("piketguru_admin_session");
+      }
+
+      updateAuthUI();
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // KOMUNIKASI DATA (PREVIEW VS GAS PRODUCTION)
+    // ==========================================
+    async function loadApplicationData() {
+      setScheduleLoading(true);
+      try {
+        if (IS_PREVIEW) {
+          // Ambil dari localStorage preview agar perubahan selama pengujian bertahan di browser
+          const cachedPreview = localStorage.getItem("piketguru_preview_db_v1");
+          if (cachedPreview) {
+            const parsed = JSON.parse(cachedPreview);
+            const fallbackDummy = createInitialDummyData();
+            appState.teachers = parsed.teachers || [];
+            appState.schedules = parsed.schedules || [];
+            appState.substitutes = Array.isArray(parsed.substitutes) ? parsed.substitutes : fallbackDummy.substitutes;
+          } else {
+            const dummy = createInitialDummyData();
+            appState.teachers = dummy.teachers;
+            appState.schedules = dummy.schedules;
+            appState.substitutes = dummy.substitutes;
+            savePreviewDB();
+          }
+          renderAllViews();
+        } else {
+          if (!GAS_URL || GAS_URL === "URL_WEB_APP_GAS") {
+            throw new Error("GAS_URL belum dikonfigurasi pada index.html.");
+          }
+          const response = await fetch(`${GAS_URL}?action=getPublicData`);
+          const result = await response.json();
+          if (!result.success) {
+            throw new Error(result.message || "Gagal mengambil data jadwal dari server.");
+          }
+          appState.schedules = normalizeSchedulesFromServer(result.data.schedules || []);
+          appState.teachers = result.data.teachers || [];
+          appState.substitutes = result.data.substitutes || [];
+          renderAllViews();
+        }
+      } catch (error) {
+        showToast("Gagal Memuat Data", error.message, "error");
+        // Fallback kerangka kosong 40 slot agar UI tetap terstruktur
+        if (appState.schedules.length === 0) {
+          appState.schedules = buildEmptyScheduleSkeleton();
+          renderAllViews();
+        }
+      } finally {
+        setScheduleLoading(false);
+      }
+    }
+
+    function savePreviewDB() {
+      if (!IS_PREVIEW) return;
+      localStorage.setItem(
+        "piketguru_preview_db_v1",
+        JSON.stringify({
+          teachers: appState.teachers,
+          schedules: appState.schedules,
+          substitutes: appState.substitutes
+        })
+      );
+    }
+
+    function buildEmptyScheduleSkeleton() {
+      const list = [];
+      DAYS_LIST.forEach((hari) => {
+        SESSION_DEFINITIONS.forEach((def) => {
+          list.push({
+            id_jadwal: `${hari}-${def.kode_sesi}`,
+            hari,
+            kode_sesi: def.kode_sesi,
+            nama_sesi: def.nama_sesi,
+            waktu: def.default_waktu,
+            lokasi_tugas: def.default_lokasi,
+            daftar_guru: [],
+            updated_at: "",
+            updated_by: ""
+          });
+        });
+      });
+      return list;
+    }
+
+    function normalizeSchedulesFromServer(serverSchedules) {
+      const skeleton = buildEmptyScheduleSkeleton();
+      const map = new Map();
+      serverSchedules.forEach((item) => {
+        let teachersArr = [];
+        if (Array.isArray(item.daftar_guru)) {
+          teachersArr = item.daftar_guru;
+        } else if (typeof item.daftar_guru_json === "string" && item.daftar_guru_json.trim() !== "") {
+          try {
+            teachersArr = JSON.parse(item.daftar_guru_json);
+          } catch (e) {
+            teachersArr = [];
+          }
+        }
+        map.set(`${item.hari}-${item.kode_sesi}`, {
+          ...item,
+          daftar_guru: teachersArr
+        });
+      });
+
+      return skeleton.map((slot) => {
+        const found = map.get(slot.id_jadwal);
+        return found ? { ...slot, ...found } : slot;
+      });
+    }
+
+    async function postToGas(payload) {
+      const response = await fetch(GAS_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!result.success) {
+        if (result.error && result.error.code === "UNAUTHORIZED") {
+          appState.adminSession = null;
+          localStorage.removeItem("piketguru_admin_session");
+          updateAuthUI();
+          renderAllViews();
+        }
+        throw new Error(result.message || "Operasi gagal diproses server.");
+      }
+      return result;
+    }
+
+    async function refreshAllData() {
+      const icon = document.getElementById("refresh-icon");
+      if (icon) icon.classList.add("animate-spin");
+      await loadApplicationData();
+      if (icon) icon.classList.remove("animate-spin");
+      showToast("Data Diperbarui", "Jadwal piket terbaru telah dimuat.", "success");
+    }
+
+    // ==========================================
+    // RENDERING VIEWS (HERO, CARDS, MATRIX, TEACHERS)
+    // ==========================================
+    const GENERAL_SECTION_IDS = ["hero-section", "jadwal-harian", "daftar-guru"];
+    const SUBPAGE_CONFIG = [
+      { sectionId: "matriks-mingguan", desktopBtnId: "nav-btn-matriks", mobileBtnId: "mobile-nav-btn-matriks", activeBg: "bg-brutal-pink" },
+      { sectionId: "guru-pengganti", desktopBtnId: "nav-btn-pengganti", mobileBtnId: "mobile-nav-btn-pengganti", activeBg: "bg-brutal-yellow" }
+    ];
+
+    function setSubpageNavState(activeSectionId) {
+      SUBPAGE_CONFIG.forEach((cfg) => {
+        const isActive = cfg.sectionId === activeSectionId;
+        const desktopBtn = document.getElementById(cfg.desktopBtnId);
+        const mobileBtn = document.getElementById(cfg.mobileBtnId);
+        if (desktopBtn) {
+          desktopBtn.classList.toggle(cfg.activeBg, isActive);
+          desktopBtn.classList.toggle("border-2", isActive);
+          desktopBtn.classList.toggle("border-black", isActive);
+          desktopBtn.classList.toggle("shadow-[2px_2px_0px_#000]", isActive);
+        }
+        if (mobileBtn) {
+          mobileBtn.classList.toggle(cfg.activeBg, isActive);
+          mobileBtn.classList.toggle("border", isActive);
+          mobileBtn.classList.toggle("border-black", isActive);
+        }
+      });
+    }
+
+    function openSubpageView(sectionId, renderFn) {
+      GENERAL_SECTION_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      SUBPAGE_CONFIG.forEach((cfg) => {
+        const el = document.getElementById(cfg.sectionId);
+        if (el) el.classList.toggle("hidden", cfg.sectionId !== sectionId);
+      });
+      setSubpageNavState(sectionId);
+      if (typeof renderFn === "function") renderFn();
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openWeeklyMatrixView() {
+      openSubpageView("matriks-mingguan", renderWeeklyMatrix);
+    }
+
+    function openSubstitutesView() {
+      openSubpageView("guru-pengganti", renderSubstitutesList);
+    }
+
+    function showGeneralView(event, targetSelector) {
+      if (event) event.preventDefault();
+      GENERAL_SECTION_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("hidden");
+      });
+      SUBPAGE_CONFIG.forEach((cfg) => {
+        const el = document.getElementById(cfg.sectionId);
+        if (el) el.classList.add("hidden");
+      });
+      setSubpageNavState(null);
+
+      if (!targetSelector || targetSelector === "#top") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const target = document.querySelector(targetSelector);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    }
+
+    function renderAllViews() {
+      updateDayTabsUI();
+      renderHeroLiveSummary();
+      renderDailySessionCards();
+      renderWeeklyMatrix();
+      renderSubstitutesList();
+      renderTeachersDirectory();
+      lucide.createIcons();
+    }
+
+    function selectDay(day) {
+      appState.selectedDay = day;
+      updateDayTabsUI();
+      renderHeroLiveSummary();
+      renderDailySessionCards();
+      lucide.createIcons();
+    }
+
+    function updateDayTabsUI() {
+      const headingEl = document.getElementById("active-day-heading");
+      if (headingEl) headingEl.textContent = appState.selectedDay;
+
+      document.querySelectorAll(".day-tab").forEach((btn) => {
+        const isSelected = btn.getAttribute("data-day") === appState.selectedDay;
+        if (isSelected) {
+          btn.classList.remove("bg-white");
+          btn.classList.add("bg-brutal-yellow");
+        } else {
+          btn.classList.remove("bg-brutal-yellow");
+          btn.classList.add("bg-white");
+        }
+      });
+    }
+
+    function renderHeroLiveSummary() {
+      const day = appState.selectedDay;
+      const daySchedules = appState.schedules.filter((s) => s.hari === day);
+
+      document.getElementById("hero-window-day").textContent = `RINGKASAN: ${day.toUpperCase()}`;
+      document.getElementById("hero-stat-day").textContent = day;
+
+      const todayName = detectInitialDay();
+      document.getElementById("hero-stat-date").textContent =
+        day === todayName ? "Jadwal Hari Ini" : `Pratinjau Hari ${day}`;
+
+      let totalAssignments = 0;
+      daySchedules.forEach((s) => {
+        totalAssignments += (s.daftar_guru || []).length;
+      });
+      document.getElementById("hero-stat-assigned").textContent = `${totalAssignments} Penugasan Guru`;
+
+      // Render ringkasan bergaya terminal/kode di Hero Window Card
+      const codeBox = document.getElementById("hero-live-code-box");
+      const s1 = daySchedules.find((s) => s.kode_sesi === "S1");
+      const s2 = daySchedules.find((s) => s.kode_sesi === "S2");
+      const s4 = daySchedules.find((s) => s.kode_sesi === "S4");
+      const s7 = daySchedules.find((s) => s.kode_sesi === "S7");
+
+      const formatShortList = (arr) => {
+        if (!arr || arr.length === 0) return `<span class="text-zinc-400">"Belum diisi"</span>`;
+        const shortNames = arr.slice(0, 2).map((n) => `"${escapeHtml(n.split(",")[0])}"`);
+        const extra = arr.length > 2 ? ` +${arr.length - 2}` : "";
+        return `<span class="text-brutal-yellow">[${shortNames.join(", ")}]${extra}</span>`;
+      };
+
+      codeBox.innerHTML = `
+        <div><span class="text-brutal-pink">const</span> <span class="text-white">hariAktif</span> = <span class="text-brutal-mint">"${escapeHtml(day)}"</span>;</div>
+        <div class="pl-2 border-l-2 border-zinc-700 space-y-1.5 mt-2">
+          <div><span class="text-brutal-blue">kedatangan</span>: ${formatShortList(s1?.daftar_guru)}</div>
+          <div><span class="text-brutal-blue">dhuha_s1</span>: ${formatShortList(s2?.daftar_guru)}</div>
+          <div><span class="text-brutal-blue">dhuhur_s1</span>: ${formatShortList(s4?.daftar_guru)}</div>
+          <div><span class="text-brutal-blue">pulang_s1</span>: ${formatShortList(s7?.daftar_guru)}</div>
+        </div>
+        <div class="text-zinc-400 pt-1">// Total 8 sesi piket aktif siap dipantau</div>
+      `;
+    }
+
+    function renderDailySessionCards() {
+      const container = document.getElementById("sessions-grid");
+      const isAdmin = Boolean(appState.adminSession);
+      const query = appState.searchQuery.trim().toLowerCase();
+
+      const cardsHtml = SESSION_DEFINITIONS.map((def) => {
+        const item = appState.schedules.find(
+          (s) => s.hari === appState.selectedDay && s.kode_sesi === def.kode_sesi
+        ) || {
+          hari: appState.selectedDay,
+          kode_sesi: def.kode_sesi,
+          nama_sesi: def.nama_sesi,
+          waktu: def.default_waktu,
+          lokasi_tugas: def.default_lokasi,
+          daftar_guru: []
+        };
+
+        const teachers = item.daftar_guru || [];
+        const matchesSearch =
+          query === "" ||
+          teachers.some((t) => t.toLowerCase().includes(query)) ||
+          def.nama_sesi.toLowerCase().includes(query);
+
+        const dimClass = !matchesSearch ? "opacity-35" : "";
+
+        // Render chips multi-guru
+        let teacherChipsHtml = "";
+        if (teachers.length === 0) {
+          teacherChipsHtml = `
+            <div class="w-full py-3 px-3 bg-zinc-100 border-[1.5px] border-dashed border-zinc-400 text-xs font-mono text-zinc-600">
+              Belum ada guru ditugaskan
+            </div>
+          `;
+        } else {
+          teacherChipsHtml = teachers
+            .map((teacherName) => {
+              const isHighlighted = query !== "" && teacherName.toLowerCase().includes(query);
+              const chipBg = isHighlighted ? "bg-brutal-yellow font-extrabold" : "bg-white font-semibold";
+              return `
+                <span class="inline-flex items-center gap-1.5 ${chipBg} border-[1.5px] border-black px-2.5 py-1 text-xs font-mono text-black shadow-[2px_2px_0px_#000]">
+                  <span class="w-1.5 h-1.5 bg-black inline-block"></span>
+                  ${escapeHtml(teacherName)}
+                </span>
+              `;
+            })
+            .join("");
+        }
+
+        const actionBtnHtml = isAdmin
+          ? `
+            <button type="button" onclick="openSessionEditorModal('${escapeHtml(appState.selectedDay)}', '${def.kode_sesi}')" class="w-full bg-black text-white hover:bg-zinc-800 font-bold text-sm py-3 px-4 flex items-center justify-center gap-2 transition-colors cursor-pointer">
+              <i data-lucide="user-check" class="w-4 h-4 text-brutal-yellow"></i>
+              <span>Atur Petugas Sesi (${teachers.length})</span>
+            </button>
+          `
+          : `
+            <button type="button" onclick="openDetailModal('${escapeHtml(appState.selectedDay)}', '${def.kode_sesi}')" class="w-full bg-black text-white hover:bg-zinc-800 font-bold text-sm py-3 px-4 flex items-center justify-center gap-2 transition-colors cursor-pointer">
+              <span>Lihat Detail Sesi</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </button>
+          `;
+
+        return `
+          <article class="brutal-card flex flex-col justify-between ${dimClass}">
+            <div>
+              <!-- Bagian Atas Berwarna (Seperti Kartu Referensi) -->
+              <div class="${def.headerColor} border-b-[2.5px] border-black p-5">
+                <div class="flex items-center justify-between gap-2 text-xs font-mono font-bold text-zinc-900 mb-1.5">
+                  <span>${escapeHtml(def.kategori)}</span>
+                  <span class="bg-white border border-black px-2 py-0.5">${escapeHtml(item.waktu)}</span>
+                </div>
+                <h3 class="text-xl font-extrabold tracking-tight text-black leading-snug">
+                  ${escapeHtml(def.nama_sesi)}
+                </h3>
+              </div>
+
+              <!-- Bagian Tengah Putih: Keterangan + Chip Multi-Guru -->
+              <div class="p-5">
+                <p class="text-xs sm:text-sm text-zinc-700 font-medium mb-4 flex items-start gap-1.5">
+                  <i data-lucide="map-pin" class="w-4 h-4 shrink-0 mt-0.5 text-black"></i>
+                  <span>${escapeHtml(item.lokasi_tugas)}</span>
+                </p>
+
+                <div class="text-[11px] font-mono font-bold uppercase text-zinc-500 mb-2">
+                  Petugas Bertugas (${teachers.length}):
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${teacherChipsHtml}
+                </div>
+              </div>
+            </div>
+
+            <!-- Bagian Bawah: Tombol Hitam Penuh -->
+            <div class="p-5 pt-0 mt-auto">
+              ${actionBtnHtml}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      container.innerHTML = cardsHtml;
+    }
+
+    function renderWeeklyMatrix() {
+      const tbody = document.getElementById("weekly-matrix-body");
+      const query = appState.searchQuery.trim().toLowerCase();
+      const isAdmin = Boolean(appState.adminSession);
+
+      const rowsHtml = SESSION_DEFINITIONS.map((def, idx) => {
+        const rowBg = idx % 2 === 0 ? "bg-white" : "bg-[#FAF8FE]";
+
+        const dayCellsHtml = DAYS_LIST.map((hari) => {
+          const item = appState.schedules.find(
+            (s) => s.hari === hari && s.kode_sesi === def.kode_sesi
+          );
+          const teachers = item?.daftar_guru || [];
+
+          const listHtml =
+            teachers.length === 0
+              ? `<span class="text-xs font-mono text-zinc-400 italic">- Kosong -</span>`
+              : `<ul class="space-y-1">
+                  ${teachers
+                    .map((name) => {
+                      const isMatch = query !== "" && name.toLowerCase().includes(query);
+                      const highlight = isMatch ? "bg-brutal-yellow px-1 border border-black font-extrabold" : "font-medium";
+                      return `<li class="text-xs leading-snug ${highlight}">• ${escapeHtml(name)}</li>`;
+                    })
+                    .join("")}
+                </ul>`;
+
+          const editTrigger = isAdmin
+            ? `<button type="button" onclick="openSessionEditorModal('${hari}', '${def.kode_sesi}')" class="mt-2 text-[11px] font-mono font-bold underline text-blue-700 hover:text-black no-print">+ Edit</button>`
+            : "";
+
+          return `
+            <td class="p-3 align-top border-r-2 border-black last:border-r-0">
+              ${listHtml}
+              ${editTrigger}
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr class="${rowBg}">
+            <td class="p-3.5 align-top border-r-2 border-black font-bold">
+              <span class="inline-block ${def.headerColor} border border-black px-1.5 py-0.5 font-mono text-[10px] mb-1">
+                ${def.kode_sesi} • ${escapeHtml(def.default_waktu)}
+              </span>
+              <div class="text-sm font-extrabold text-black">${escapeHtml(def.nama_sesi)}</div>
+            </td>
+            ${dayCellsHtml}
+          </tr>
+        `;
+      }).join("");
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    function formatReadableDate(dateStr) {
+      if (!dateStr) return "-";
+      const parts = String(dateStr).split("-");
+      if (parts.length !== 3) return dateStr;
+      const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      const mIdx = Number(parts[1]) - 1;
+      const monthName = months[mIdx] || parts[1];
+      return `${Number(parts[2])} ${monthName} ${parts[0]}`;
+    }
+
+    function renderSubstitutesList() {
+      const grid = document.getElementById("substitutes-list-grid");
+      const countEl = document.getElementById("total-substitutes-count");
+      if (!grid || !countEl) return;
+
+      const isAdmin = Boolean(appState.adminSession);
+      const query = appState.searchQuery.trim().toLowerCase();
+      const activeList = (appState.substitutes || []).filter((s) => s.status !== "Nonaktif");
+
+      countEl.textContent = activeList.length;
+
+      if (activeList.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full p-6 border-2 border-dashed border-black text-center text-sm font-bold text-zinc-600">
+            Belum ada catatan guru pengganti. Semua petugas piket berjalan sesuai jadwal utama.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = activeList
+        .map((item) => {
+          const isMatch =
+            query !== "" &&
+            (String(item.guru_awal || "").toLowerCase().includes(query) ||
+              String(item.guru_pengganti || "").toLowerCase().includes(query) ||
+              String(item.alasan || "").toLowerCase().includes(query));
+          const cardBg = isMatch ? "bg-brutal-yellow/40" : "bg-[#FAF8FE]";
+          const tanggalText = item.tanggal ? formatReadableDate(item.tanggal) : "-";
+
+          const adminControls = isAdmin
+            ? `
+              <div class="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-black/20">
+                <button type="button" onclick="openSubstituteModal('${escapeHtml(item.id_pengganti)}')" class="brutal-btn-sm bg-white px-2.5 py-1 text-xs">
+                  Edit
+                </button>
+                <button type="button" onclick="confirmDeleteSubstitute('${escapeHtml(item.id_pengganti)}', '${escapeHtml(item.guru_awal)}', '${escapeHtml(item.guru_pengganti)}')" class="brutal-btn-sm bg-brutal-danger px-2.5 py-1 text-xs">
+                  Hapus
+                </button>
+              </div>
+            `
+            : "";
+
+          return `
+            <article class="${cardBg} border-2 border-black p-4 shadow-[3px_3px_0px_#000] flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="inline-flex items-center gap-1.5 bg-white border border-black px-2 py-0.5 font-mono text-[11px] font-bold">
+                    <i data-lucide="calendar" class="w-3 h-3"></i>
+                    ${escapeHtml(item.hari || "-")} • ${escapeHtml(tanggalText)}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2 bg-white border-2 border-black p-3 mb-3">
+                  <div>
+                    <div class="font-mono text-[10px] font-bold uppercase text-zinc-500">Guru Digantikan</div>
+                    <div class="font-extrabold text-sm text-zinc-700 line-through decoration-2 decoration-red-500">
+                      ${escapeHtml(item.guru_awal)}
+                    </div>
+                  </div>
+                  <div class="hidden sm:flex items-center justify-center px-1">
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-black"></i>
+                  </div>
+                  <div>
+                    <div class="font-mono text-[10px] font-bold uppercase text-zinc-500">Guru Pengganti</div>
+                    <div class="font-extrabold text-sm text-black bg-brutal-mint/70 inline-block px-1.5 py-0.5 border border-black mt-0.5">
+                      ${escapeHtml(item.guru_pengganti)}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-xs leading-relaxed text-zinc-800">
+                  <span class="font-mono font-bold uppercase text-[10px] bg-brutal-yellow border border-black px-1.5 py-0.5 mr-1.5">Alasan</span>
+                  <span class="font-semibold">${escapeHtml(item.alasan)}</span>
+                </div>
+              </div>
+              ${adminControls}
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderTeachersDirectory() {
+      const grid = document.getElementById("teachers-list-grid");
+      const countEl = document.getElementById("total-teachers-count");
+      const isAdmin = Boolean(appState.adminSession);
+      const activeTeachers = appState.teachers.filter((t) => t.status !== "Nonaktif");
+
+      countEl.textContent = activeTeachers.length;
+
+      if (activeTeachers.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full p-6 border-2 border-dashed border-black text-center text-sm font-bold text-zinc-600">
+            Belum ada data guru terdaftar.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = activeTeachers
+        .map((teacher) => {
+          // Hitung berapa kali guru ini piket dalam seminggu
+          let dutyCount = 0;
+          appState.schedules.forEach((s) => {
+            if ((s.daftar_guru || []).includes(teacher.nama_guru)) {
+              dutyCount++;
+            }
+          });
+
+          const isSelectedFilter =
+            appState.searchQuery.trim().toLowerCase() === teacher.nama_guru.toLowerCase();
+
+          const cardBg = isSelectedFilter ? "bg-brutal-yellow" : "bg-[#FAF8FE]";
+
+          const adminControls = isAdmin
+            ? `
+              <div class="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-black/20">
+                <button type="button" onclick="openTeacherModal('${teacher.id_guru}')" class="brutal-btn-sm bg-white px-2.5 py-1 text-xs">
+                  Edit
+                </button>
+                <button type="button" onclick="confirmDeleteTeacher('${teacher.id_guru}', '${escapeHtml(teacher.nama_guru)}')" class="brutal-btn-sm bg-brutal-danger px-2.5 py-1 text-xs">
+                  Hapus
+                </button>
+              </div>
+            `
+            : "";
+
+          return `
+            <div class="${cardBg} border-2 border-black p-3.5 shadow-[3px_3px_0px_#000] flex flex-col justify-between">
+              <div class="flex items-start justify-between gap-2">
+                <button type="button" onclick="filterByTeacherName('${escapeHtml(teacher.nama_guru)}')" class="text-left group">
+                  <div class="font-extrabold text-sm text-black group-hover:underline">
+                    ${escapeHtml(teacher.nama_guru)}
+                  </div>
+                  <div class="text-xs text-zinc-600 font-medium mt-0.5">
+                    ${escapeHtml(teacher.unit_mapel || "Guru Piket")}
+                  </div>
+                </button>
+                <span class="bg-white border border-black px-2 py-0.5 font-mono text-[11px] font-bold shrink-0">
+                  ${dutyCount}x / mgg
+                </span>
+              </div>
+              ${adminControls}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // ==========================================
+    // PENCARIAN & FILTER GURU
+    // ==========================================
+    function handleSearchFilter(value) {
+      appState.searchQuery = value;
+      const clearBtn = document.getElementById("clear-search-btn");
+      if (value.trim() !== "") {
+        clearBtn.classList.remove("hidden");
+      } else {
+        clearBtn.classList.add("hidden");
+      }
+      renderDailySessionCards();
+      renderWeeklyMatrix();
+      renderSubstitutesList();
+      renderTeachersDirectory();
+      lucide.createIcons();
+    }
+
+    function clearSearchFilter() {
+      const input = document.getElementById("search-teacher-input");
+      if (input) input.value = "";
+      handleSearchFilter("");
+    }
+
+    function filterByTeacherName(name) {
+      const input = document.getElementById("search-teacher-input");
+      if (appState.searchQuery.toLowerCase() === name.toLowerCase()) {
+        clearSearchFilter();
+        return;
+      }
+      if (input) input.value = name;
+      handleSearchFilter(name);
+      document.getElementById("jadwal-harian").scrollIntoView({ behavior: "smooth" });
+      showToast("Filter Aktif", `Menyorot jadwal piket untuk ${name}`, "info");
+    }
+
+    // ==========================================
+    // AUTENTIKASI ADMIN (LOGIN / LOGOUT / PASSWORD)
+    // ==========================================
+    function updateAuthUI() {
+      const isAdmin = Boolean(appState.adminSession);
+      const navLoginBtn = document.getElementById("btn-nav-login");
+      const navAdminControls = document.getElementById("nav-admin-controls");
+      const navAdminName = document.getElementById("nav-admin-name");
+      const heroCtaBtn = document.getElementById("hero-admin-cta");
+      const heroCtaText = document.getElementById("hero-admin-cta-text");
+      const adminHelperBanner = document.getElementById("admin-helper-banner");
+      const substituteAdminActions = document.getElementById("substitute-admin-actions");
+      const teacherAdminActions = document.getElementById("teacher-admin-actions");
+
+      if (isAdmin) {
+        navLoginBtn.classList.add("hidden");
+        navAdminControls.classList.remove("hidden");
+        navAdminControls.classList.add("flex");
+        navAdminName.textContent = appState.adminSession.username.toUpperCase();
+        heroCtaBtn.className = "brutal-btn bg-white px-5 py-3 text-sm text-black";
+        heroCtaText.textContent = "Tambah Guru Baru";
+        adminHelperBanner.classList.remove("hidden");
+        adminHelperBanner.classList.add("flex");
+        substituteAdminActions.classList.remove("hidden");
+        substituteAdminActions.classList.add("flex");
+        teacherAdminActions.classList.remove("hidden");
+        teacherAdminActions.classList.add("flex");
+      } else {
+        navLoginBtn.classList.remove("hidden");
+        navAdminControls.classList.add("hidden");
+        navAdminControls.classList.remove("flex");
+        heroCtaBtn.className = "inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-black underline underline-offset-4 px-1 py-1 transition-colors";
+        heroCtaText.textContent = "Login Admin";
+        adminHelperBanner.classList.add("hidden");
+        adminHelperBanner.classList.remove("flex");
+        substituteAdminActions.classList.add("hidden");
+        substituteAdminActions.classList.remove("flex");
+        teacherAdminActions.classList.add("hidden");
+        teacherAdminActions.classList.remove("flex");
+      }
+    }
+
+    function handleHeroAdminAction() {
+      if (appState.adminSession) {
+        openTeacherModal();
+      } else {
+        openLoginModal();
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById("login-error-box").classList.add("hidden");
+      document.getElementById("form-login").reset();
+      const modal = document.getElementById("modal-login");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("login-username").focus();
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById("modal-login");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const username = document.getElementById("login-username").value.trim();
+      const password = document.getElementById("login-password").value;
+      const errorBox = document.getElementById("login-error-box");
+      const submitBtn = document.getElementById("btn-submit-login");
+
+      errorBox.classList.add("hidden");
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>Memverifikasi...</span>`;
+
+      try {
+        if (IS_PREVIEW) {
+          // Akun khusus mode preview sesuai ketentuan
+          if (username === "admin" && password === "123456") {
+            appState.adminSession = {
+              token: "PREVIEW_ADMIN_TOKEN",
+              username: "admin",
+              nama_lengkap: "Administrator Sekolah",
+              role: "Admin"
+            };
+          } else {
+            throw new Error("Username atau password preview salah (Gunakan admin / 123456).");
+          }
+        } else {
+          const res = await postToGas({
+            action: "login",
+            username,
+            password
+          });
+          appState.adminSession = res.data;
+        }
+
+        localStorage.setItem("piketguru_admin_session", JSON.stringify(appState.adminSession));
+        updateAuthUI();
+        renderAllViews();
+        closeLoginModal();
+        showToast("Login Berhasil", `Selamat datang, ${appState.adminSession.nama_lengkap}!`, "success");
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>Masuk</span>`;
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        if (!IS_PREVIEW && appState.adminSession?.token) {
+          await postToGas({
+            action: "logout",
+            token: appState.adminSession.token
+          });
+        }
+      } catch (e) {
+        // Tetap bersihkan sesi lokal
+      } finally {
+        appState.adminSession = null;
+        localStorage.removeItem("piketguru_admin_session");
+        updateAuthUI();
+        renderAllViews();
+        showToast("Logout Berhasil", "Anda keluar dari mode administrator.", "info");
+      }
+    }
+
+    // ==========================================
+    // MODAL EDITOR MULTI-GURU PER SESI (ADMIN)
+    // ==========================================
+    function openSessionEditorModal(hari, kodeSesi) {
+      if (!appState.adminSession) {
+        openLoginModal();
+        return;
+      }
+
+      const def = SESSION_DEFINITIONS.find((d) => d.kode_sesi === kodeSesi);
+      const item = appState.schedules.find(
+        (s) => s.hari === hari && s.kode_sesi === kodeSesi
+      ) || {
+        hari,
+        kode_sesi: kodeSesi,
+        nama_sesi: def.nama_sesi,
+        waktu: def.default_waktu,
+        lokasi_tugas: def.default_lokasi,
+        daftar_guru: []
+      };
+
+      document.getElementById("edit-hari").value = hari;
+      document.getElementById("edit-kode-sesi").value = kodeSesi;
+      document.getElementById("edit-waktu").value = item.waktu;
+      document.getElementById("edit-lokasi").value = item.lokasi_tugas;
+      document.getElementById("editor-modal-badge").textContent = `${hari.toUpperCase()} • SESI ${kodeSesi}`;
+      document.getElementById("editor-modal-title").textContent = `Atur Petugas: ${def.nama_sesi}`;
+
+      const headerEl = document.getElementById("editor-modal-header");
+      headerEl.className = `${def.headerColor} border-b-[2.5px] border-black px-6 py-4 flex items-center justify-between`;
+
+      appState.editingSessionTeachers = [...(item.daftar_guru || [])];
+      document.getElementById("modal-teacher-search").value = "";
+      document.getElementById("quick-add-teacher-input").value = "";
+
+      renderSelectedSessionChips();
+      renderModalTeacherChecklist();
+
+      const modal = document.getElementById("modal-session-editor");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeSessionEditorModal() {
+      const modal = document.getElementById("modal-session-editor");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderSelectedSessionChips() {
+      const container = document.getElementById("selected-teachers-chips");
+      const countEl = document.getElementById("selected-teachers-count");
+      const list = appState.editingSessionTeachers;
+
+      countEl.textContent = list.length;
+
+      if (list.length === 0) {
+        container.innerHTML = `<span class="text-xs font-mono text-zinc-500">Belum ada guru dipilih. Centang nama guru di bawah atau tambahkan langsung.</span>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map(
+          (name, index) => `
+          <span class="inline-flex items-center gap-2 bg-white border-2 border-black px-2.5 py-1 text-xs font-mono font-bold shadow-[2px_2px_0px_#000]">
+            <span>${index + 1}. ${escapeHtml(name)}</span>
+            <button type="button" onclick="removeTeacherFromEditingSession('${escapeHtml(name)}')" class="text-red-600 hover:text-black font-extrabold" title="Hapus guru ini dari sesi">
+              ✕
+            </button>
+          </span>
+        `
+        )
+        .join("");
+    }
+
+    function renderModalTeacherChecklist() {
+      const container = document.getElementById("modal-teacher-checklist");
+      const filterText = document.getElementById("modal-teacher-search").value.trim().toLowerCase();
+
+      const activeTeachers = appState.teachers.filter(
+        (t) =>
+          t.status !== "Nonaktif" &&
+          (filterText === "" ||
+            t.nama_guru.toLowerCase().includes(filterText) ||
+            (t.unit_mapel || "").toLowerCase().includes(filterText))
+      );
+
+      if (activeTeachers.length === 0) {
+        container.innerHTML = `<div class="p-4 text-xs font-mono text-zinc-500 text-center">Tidak ada guru yang cocok dengan pencarian.</div>`;
+        return;
+      }
+
+      container.innerHTML = activeTeachers
+        .map((t) => {
+          const isChecked = appState.editingSessionTeachers.includes(t.nama_guru);
+          const rowBg = isChecked ? "bg-brutal-yellow/40" : "bg-white hover:bg-zinc-50";
+          return `
+            <label class="flex items-center justify-between gap-3 p-3 cursor-pointer ${rowBg}">
+              <div class="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  ${isChecked ? "checked" : ""}
+                  onchange="toggleTeacherInEditingSession('${escapeHtml(t.nama_guru)}', this.checked)"
+                  class="w-4 h-4 accent-black border-2 border-black cursor-pointer"
+                />
+                <div>
+                  <div class="text-sm font-bold text-black">${escapeHtml(t.nama_guru)}</div>
+                  <div class="text-[11px] text-zinc-600">${escapeHtml(t.unit_mapel || "Guru")}</div>
+                </div>
+              </div>
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 border border-black ${isChecked ? "bg-brutal-mint" : "bg-zinc-100"}">
+                ${isChecked ? "TERPILIH" : "PILIH"}
+              </span>
+            </label>
+          `;
+        })
+        .join("");
+    }
+
+    function toggleTeacherInEditingSession(teacherName, checked) {
+      if (checked) {
+        if (!appState.editingSessionTeachers.includes(teacherName)) {
+          appState.editingSessionTeachers.push(teacherName);
+        }
+      } else {
+        appState.editingSessionTeachers = appState.editingSessionTeachers.filter(
+          (n) => n !== teacherName
+        );
+      }
+      renderSelectedSessionChips();
+      renderModalTeacherChecklist();
+    }
+
+    function removeTeacherFromEditingSession(teacherName) {
+      appState.editingSessionTeachers = appState.editingSessionTeachers.filter(
+        (n) => n !== teacherName
+      );
+      renderSelectedSessionChips();
+      renderModalTeacherChecklist();
+    }
+
+    function clearSelectedSessionTeachers() {
+      appState.editingSessionTeachers = [];
+      renderSelectedSessionChips();
+      renderModalTeacherChecklist();
+    }
+
+    function quickAddTeacherToSession() {
+      const input = document.getElementById("quick-add-teacher-input");
+      const rawName = input.value.trim();
+      if (!rawName) return;
+
+      if (!appState.editingSessionTeachers.includes(rawName)) {
+        appState.editingSessionTeachers.push(rawName);
+      }
+
+      // Tambahkan juga ke state lokal master guru jika belum ada
+      const existsInMaster = appState.teachers.some(
+        (t) => t.nama_guru.toLowerCase() === rawName.toLowerCase()
+      );
+      if (!existsInMaster) {
+        appState.teachers.push({
+          id_guru: "GR-" + Date.now().toString().slice(-4),
+          nama_guru: rawName,
+          unit_mapel: "Guru Piket",
+          status: "Aktif"
+        });
+      }
+
+      input.value = "";
+      renderSelectedSessionChips();
+      renderModalTeacherChecklist();
+    }
+
+    async function handleSaveSessionDuty(event) {
+      event.preventDefault();
+      const hari = document.getElementById("edit-hari").value;
+      const kode_sesi = document.getElementById("edit-kode-sesi").value;
+      const waktu = document.getElementById("edit-waktu").value.trim();
+      const lokasi_tugas = document.getElementById("edit-lokasi").value.trim();
+      const daftar_guru = [...appState.editingSessionTeachers];
+
+      const saveBtn = document.getElementById("btn-save-session");
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = `<span>Menyimpan...</span>`;
+
+      try {
+        if (IS_PREVIEW) {
+          const idx = appState.schedules.findIndex(
+            (s) => s.hari === hari && s.kode_sesi === kode_sesi
+          );
+          if (idx !== -1) {
+            appState.schedules[idx] = {
+              ...appState.schedules[idx],
+              waktu,
+              lokasi_tugas,
+              daftar_guru,
+              updated_at: new Date().toISOString(),
+              updated_by: appState.adminSession.username
+            };
+          }
+          savePreviewDB();
+        } else {
+          await postToGas({
+            action: "saveSessionDuty",
+            token: appState.adminSession.token,
+            hari,
+            kode_sesi,
+            waktu,
+            lokasi_tugas,
+            daftar_guru
+          });
+          await loadApplicationData();
+        }
+
+        renderAllViews();
+        closeSessionEditorModal();
+        showToast(
+          "Jadwal Tersimpan",
+          `Petugas ${hari} (${kode_sesi}) berhasil diperbarui (${daftar_guru.length} guru).`,
+          "success"
+        );
+      } catch (err) {
+        showToast("Gagal Menyimpan", err.message, "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Jadwal Sesi</span>`;
+        lucide.createIcons();
+      }
+    }
+
+    // ==========================================
+    // MODAL DETAIL PUBLIK
+    // ==========================================
+    function openDetailModal(hari, kodeSesi) {
+      const def = SESSION_DEFINITIONS.find((d) => d.kode_sesi === kodeSesi);
+      const item = appState.schedules.find(
+        (s) => s.hari === hari && s.kode_sesi === kodeSesi
+      ) || {
+        hari,
+        kode_sesi: kodeSesi,
+        nama_sesi: def.nama_sesi,
+        waktu: def.default_waktu,
+        lokasi_tugas: def.default_lokasi,
+        daftar_guru: []
+      };
+
+      appState.detailModalContext = { hari, kode_sesi: kodeSesi };
+
+      const header = document.getElementById("detail-modal-header");
+      header.className = `${def.headerColor} border-b-[2.5px] border-black px-6 py-4 flex items-center justify-between`;
+
+      document.getElementById("detail-modal-badge").textContent = `${hari.toUpperCase()} • ${item.waktu}`;
+      document.getElementById("detail-modal-title").textContent = def.nama_sesi;
+      document.getElementById("detail-modal-lokasi").textContent = item.lokasi_tugas;
+
+      const teachersEl = document.getElementById("detail-modal-teachers");
+      const list = item.daftar_guru || [];
+      if (list.length === 0) {
+        teachersEl.innerHTML = `<span class="text-xs font-mono text-zinc-500">Belum ada guru yang ditugaskan pada sesi ini.</span>`;
+      } else {
+        teachersEl.innerHTML = list
+          .map(
+            (name, idx) => `
+            <span class="bg-white border-2 border-black px-3 py-1.5 font-mono text-xs font-bold shadow-[2px_2px_0px_#000]">
+              ${idx + 1}. ${escapeHtml(name)}
+            </span>
+          `
+          )
+          .join("");
+      }
+
+      const modal = document.getElementById("modal-session-detail");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("modal-session-detail");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function switchFromDetailToAdmin() {
+      const ctx = appState.detailModalContext;
+      closeDetailModal();
+      if (appState.adminSession && ctx) {
+        openSessionEditorModal(ctx.hari, ctx.kode_sesi);
+      } else {
+        openLoginModal();
+      }
+    }
+
+    // ==========================================
+    // CRUD MASTER GURU (ADMIN)
+    // ==========================================
+    function openTeacherModal(idGuru = "") {
+      if (!appState.adminSession) {
+        openLoginModal();
+        return;
+      }
+
+      const form = document.getElementById("form-teacher");
+      form.reset();
+      document.getElementById("teacher-id").value = idGuru;
+
+      if (idGuru) {
+        const found = appState.teachers.find((t) => t.id_guru === idGuru);
+        document.getElementById("teacher-modal-title").textContent = "Edit Data Guru";
+        if (found) {
+          document.getElementById("teacher-name").value = found.nama_guru;
+          document.getElementById("teacher-unit").value = found.unit_mapel || "";
+        }
+      } else {
+        document.getElementById("teacher-modal-title").textContent = "Tambah Guru Baru";
+      }
+
+      const modal = document.getElementById("modal-teacher");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("teacher-name").focus();
+    }
+
+    function closeTeacherModal() {
+      const modal = document.getElementById("modal-teacher");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function handleSaveTeacher(event) {
+      event.preventDefault();
+      const id_guru = document.getElementById("teacher-id").value;
+      const nama_guru = document.getElementById("teacher-name").value.trim();
+      const unit_mapel = document.getElementById("teacher-unit").value.trim();
+
+      const btn = document.getElementById("btn-save-teacher");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        if (IS_PREVIEW) {
+          if (id_guru) {
+            const idx = appState.teachers.findIndex((t) => t.id_guru === id_guru);
+            if (idx !== -1) {
+              const oldName = appState.teachers[idx].nama_guru;
+              appState.teachers[idx].nama_guru = nama_guru;
+              appState.teachers[idx].unit_mapel = unit_mapel;
+
+              // Sinkronisasi nama baru di jadwal & daftar pengganti yang memakai nama lama
+              appState.schedules.forEach((s) => {
+                s.daftar_guru = (s.daftar_guru || []).map((n) => (n === oldName ? nama_guru : n));
+              });
+              appState.substitutes.forEach((sub) => {
+                if (sub.guru_awal === oldName) sub.guru_awal = nama_guru;
+                if (sub.guru_pengganti === oldName) sub.guru_pengganti = nama_guru;
+              });
+            }
+          } else {
+            appState.teachers.push({
+              id_guru: "GR-" + Date.now().toString().slice(-4),
+              nama_guru,
+              unit_mapel: unit_mapel || "Guru Piket",
+              status: "Aktif"
+            });
+          }
+          savePreviewDB();
+        } else {
+          await postToGas({
+            action: "saveTeacher",
+            token: appState.adminSession.token,
+            id_guru,
+            nama_guru,
+            unit_mapel
+          });
+          await loadApplicationData();
+        }
+
+        renderAllViews();
+        closeTeacherModal();
+        showToast("Berhasil", `Data guru "${nama_guru}" telah disimpan.`, "success");
+      } catch (err) {
+        showToast("Gagal", err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Data Guru";
+      }
+    }
+
+    function confirmDeleteTeacher(idGuru, namaGuru) {
+      openConfirmModal(
+        "Hapus Data Guru",
+        `Hapus "${namaGuru}" dari daftar guru aktif? Jadwal piket yang sudah tersimpan tetap aman.`,
+        async () => {
+          try {
+            if (IS_PREVIEW) {
+              appState.teachers = appState.teachers.filter((t) => t.id_guru !== idGuru);
+              savePreviewDB();
+            } else {
+              await postToGas({
+                action: "deleteTeacher",
+                token: appState.adminSession.token,
+                id_guru: idGuru
+              });
+              await loadApplicationData();
+            }
+            renderAllViews();
+            showToast("Dihapus", `Data "${namaGuru}" berhasil dihapus.`, "info");
+          } catch (err) {
+            showToast("Gagal Menghapus", err.message, "error");
+          }
+        }
+      );
+    }
+
+    // ==========================================
+    // CRUD GURU PENGGANTI (ADMIN)
+    // ==========================================
+    function populateSubstituteModalOptions() {
+      const datalist = document.getElementById("substitute-teachers-datalist");
+      if (datalist) {
+        const activeTeachers = appState.teachers.filter((t) => t.status !== "Nonaktif");
+        datalist.innerHTML = activeTeachers
+          .map((t) => `<option value="${escapeHtml(t.nama_guru)}"></option>`)
+          .join("");
+      }
+    }
+
+    function syncSubstituteDayFromDate() {
+      const dateVal = document.getElementById("substitute-date").value;
+      if (!dateVal) return;
+      const parsed = new Date(dateVal + "T00:00:00");
+      const dayMap = { 1: "Senin", 2: "Selasa", 3: "Rabu", 4: "Kamis", 5: "Jumat" };
+      const mapped = dayMap[parsed.getDay()];
+      if (mapped) {
+        document.getElementById("substitute-day").value = mapped;
+      }
+    }
+
+    function setSubstituteReasonQuick(text) {
+      document.getElementById("substitute-reason").value = text;
+    }
+
+    function openSubstituteModal(idPengganti = "") {
+      if (!appState.adminSession) {
+        openLoginModal();
+        return;
+      }
+
+      populateSubstituteModalOptions();
+      document.getElementById("form-substitute").reset();
+      document.getElementById("substitute-id").value = idPengganti || "";
+
+      if (idPengganti) {
+        const item = appState.substitutes.find((s) => s.id_pengganti === idPengganti);
+        if (!item) return;
+        document.getElementById("substitute-modal-title").textContent = "Edit Data Guru Pengganti";
+        document.getElementById("substitute-date").value = item.tanggal || new Date().toISOString().slice(0, 10);
+        document.getElementById("substitute-day").value = item.hari || appState.selectedDay;
+        document.getElementById("substitute-original-teacher").value = item.guru_awal || "";
+        document.getElementById("substitute-replacement-teacher").value = item.guru_pengganti || "";
+        document.getElementById("substitute-reason").value = item.alasan || "";
+      } else {
+        document.getElementById("substitute-modal-title").textContent = "Tambah Guru Pengganti";
+        const todayIso = new Date().toISOString().slice(0, 10);
+        document.getElementById("substitute-date").value = todayIso;
+        document.getElementById("substitute-day").value = appState.selectedDay || "Senin";
+      }
+
+      const modal = document.getElementById("modal-substitute");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSubstituteModal() {
+      const modal = document.getElementById("modal-substitute");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function handleSaveSubstitute(event) {
+      event.preventDefault();
+      const id_pengganti = document.getElementById("substitute-id").value.trim();
+      const tanggal = document.getElementById("substitute-date").value;
+      const hari = document.getElementById("substitute-day").value;
+      const guru_awal = document.getElementById("substitute-original-teacher").value.trim();
+      const guru_pengganti = document.getElementById("substitute-replacement-teacher").value.trim();
+      const alasan = document.getElementById("substitute-reason").value.trim();
+
+      if (!guru_awal || !guru_pengganti || !alasan) {
+        showToast("Lengkapi Data", "Nama guru, pengganti, dan alasan wajib diisi.", "error");
+        return;
+      }
+
+      if (guru_awal.toLowerCase() === guru_pengganti.toLowerCase()) {
+        showToast("Tidak Valid", "Guru yang digantikan dan guru pengganti tidak boleh sama.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btn-save-substitute");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        if (IS_PREVIEW) {
+          if (id_pengganti) {
+            const idx = appState.substitutes.findIndex((s) => s.id_pengganti === id_pengganti);
+            if (idx !== -1) {
+              appState.substitutes[idx] = {
+                ...appState.substitutes[idx],
+                tanggal,
+                hari,
+                guru_awal,
+                guru_pengganti,
+                alasan,
+                status: "Aktif",
+                updated_at: new Date().toISOString(),
+                updated_by: appState.adminSession.username
+              };
+            }
+          } else {
+            appState.substitutes.unshift({
+              id_pengganti: "PG-" + Date.now().toString().slice(-5),
+              tanggal,
+              hari,
+              guru_awal,
+              guru_pengganti,
+              alasan,
+              status: "Aktif",
+              updated_at: new Date().toISOString(),
+              updated_by: appState.adminSession.username
+            });
+          }
+          savePreviewDB();
+        } else {
+          await postToGas({
+            action: "saveSubstitute",
+            token: appState.adminSession.token,
+            id_pengganti,
+            tanggal,
+            hari,
+            guru_awal,
+            guru_pengganti,
+            alasan
+          });
+          await loadApplicationData();
+        }
+
+        renderAllViews();
+        closeSubstituteModal();
+        showToast("Tersimpan", `Pengganti untuk ${guru_awal} berhasil disimpan.`, "success");
+      } catch (err) {
+        showToast("Gagal Menyimpan", err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Pengganti";
+      }
+    }
+
+    function confirmDeleteSubstitute(idPengganti, guruAwal, guruPengganti) {
+      openConfirmModal(
+        "Hapus Data Pengganti",
+        `Hapus catatan penggantian "${guruAwal}" oleh "${guruPengganti}"?`,
+        async () => {
+          try {
+            if (IS_PREVIEW) {
+              appState.substitutes = appState.substitutes.filter((s) => s.id_pengganti !== idPengganti);
+              savePreviewDB();
+            } else {
+              await postToGas({
+                action: "deleteSubstitute",
+                token: appState.adminSession.token,
+                id_pengganti: idPengganti
+              });
+              await loadApplicationData();
+            }
+            renderAllViews();
+            showToast("Dihapus", `Catatan pengganti "${guruAwal}" berhasil dihapus.`, "info");
+          } catch (err) {
+            showToast("Gagal Menghapus", err.message, "error");
+          }
+        }
+      );
+    }
+
+    // ==========================================
+    // GANTI PASSWORD ADMIN
+    // ==========================================
+    function openChangePasswordModal() {
+      document.getElementById("form-change-password").reset();
+      const modal = document.getElementById("modal-change-password");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeChangePasswordModal() {
+      const modal = document.getElementById("modal-change-password");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function handleChangePassword(event) {
+      event.preventDefault();
+      const oldPassword = document.getElementById("old-password").value;
+      const newPassword = document.getElementById("new-password").value;
+
+      if (IS_PREVIEW) {
+        closeChangePasswordModal();
+        showToast("Mode Preview", "Ganti password hanya berlaku saat terhubung ke backend GAS production.", "info");
+        return;
+      }
+
+      const btn = document.getElementById("btn-save-password");
+      btn.disabled = true;
+      btn.textContent = "Memproses...";
+
+      try {
+        await postToGas({
+          action: "changePassword",
+          token: appState.adminSession.token,
+          old_password: oldPassword,
+          new_password: newPassword
+        });
+        closeChangePasswordModal();
+        showToast("Password Diperbarui", "Password admin berhasil diganti.", "success");
+      } catch (err) {
+        showToast("Gagal Ganti Password", err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Perbarui Password";
+      }
+    }
+
+    // ==========================================
+    // CUSTOM CONFIRMATION MODAL & TOAST HELPERS
+    // ==========================================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      appState.confirmCallback = onConfirm;
+      const modal = document.getElementById("modal-confirm");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeConfirmModal(confirmed) {
+      const modal = document.getElementById("modal-confirm");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      if (confirmed && typeof appState.confirmCallback === "function") {
+        appState.confirmCallback();
+      }
+      appState.confirmCallback = null;
+    }
+
+    function showToast(title, message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const bgMap = {
+        success: "bg-brutal-mint",
+        error: "bg-brutal-danger",
+        info: "bg-brutal-yellow"
+      };
+      const bgClass = bgMap[type] || "bg-white";
+
+      const toast = document.createElement("div");
+      toast.className = `${bgClass} brutal-box p-3.5 pointer-events-auto transition-all duration-200`;
+      toast.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-xs uppercase tracking-wide text-black">${escapeHtml(title)}</div>
+            <div class="text-xs font-semibold text-zinc-900 mt-0.5">${escapeHtml(message)}</div>
+          </div>
+          <button type="button" onclick="this.parentElement.parentElement.remove()" class="font-extrabold text-xs px-1">✕</button>
+        </div>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4200);
+    }
+
+    function setScheduleLoading(isLoading) {
+      const loader = document.getElementById("schedule-loading");
+      const grid = document.getElementById("sessions-grid");
+      if (isLoading) {
+        loader.classList.remove("hidden");
+        grid.classList.add("hidden");
+      } else {
+        loader.classList.add("hidden");
+        grid.classList.remove("hidden");
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
