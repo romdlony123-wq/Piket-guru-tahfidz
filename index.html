@@ -833,7 +833,6 @@
 
       <form id="form-substitute" onsubmit="handleSaveSubstitute(event)" class="p-6 space-y-4">
         <input type="hidden" id="substitute-id" />
-        <datalist id="substitute-teachers-datalist"></datalist>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -854,19 +853,26 @@
 
         <div>
           <label for="substitute-original-teacher" class="block text-xs font-extrabold uppercase mb-1.5">Guru yang Digantikan</label>
-          <input type="text" id="substitute-original-teacher" list="substitute-teachers-datalist" class="brutal-input text-sm" placeholder="Pilih atau ketik nama guru..." required />
+          <select id="substitute-original-teacher" onchange="toggleSubstituteCustomInput('original')" class="brutal-input text-sm font-semibold" required>
+            <option value="">-- Pilih Guru yang Digantikan --</option>
+          </select>
+          <input type="text" id="substitute-original-custom" class="hidden brutal-input text-sm mt-2" placeholder="Ketik nama guru yang digantikan..." />
         </div>
 
         <div>
           <label for="substitute-replacement-teacher" class="block text-xs font-extrabold uppercase mb-1.5">Guru Pengganti</label>
-          <input type="text" id="substitute-replacement-teacher" list="substitute-teachers-datalist" class="brutal-input text-sm" placeholder="Pilih atau ketik nama pengganti..." required />
+          <select id="substitute-replacement-teacher" onchange="toggleSubstituteCustomInput('replacement')" class="brutal-input text-sm font-semibold" required>
+            <option value="">-- Pilih Guru Pengganti --</option>
+          </select>
+          <input type="text" id="substitute-replacement-custom" class="hidden brutal-input text-sm mt-2" placeholder="Ketik nama guru pengganti..." />
         </div>
 
         <div>
           <label for="substitute-reason" class="block text-xs font-extrabold uppercase mb-1.5">Alasan Digantikan</label>
-          <textarea id="substitute-reason" rows="2" class="brutal-input text-sm" placeholder="Contoh: Sakit, Izin urusan keluarga, Dinas luar..." required></textarea>
+          <textarea id="substitute-reason" rows="2" class="brutal-input text-sm" placeholder="Contoh: Sakit, Cuti, Izin keluarga, Dinas luar..." required></textarea>
           <div class="flex flex-wrap gap-1.5 mt-2">
             <button type="button" onclick="setSubstituteReasonQuick('Sakit')" class="px-2 py-0.5 text-[11px] font-bold border border-black bg-[#FAF8FE] hover:bg-brutal-yellow">Sakit</button>
+            <button type="button" onclick="setSubstituteReasonQuick('Cuti')" class="px-2 py-0.5 text-[11px] font-bold border border-black bg-[#FAF8FE] hover:bg-brutal-yellow">Cuti</button>
             <button type="button" onclick="setSubstituteReasonQuick('Izin Keluarga')" class="px-2 py-0.5 text-[11px] font-bold border border-black bg-[#FAF8FE] hover:bg-brutal-yellow">Izin Keluarga</button>
             <button type="button" onclick="setSubstituteReasonQuick('Tugas / Dinas Luar')" class="px-2 py-0.5 text-[11px] font-bold border border-black bg-[#FAF8FE] hover:bg-brutal-yellow">Tugas / Dinas Luar</button>
             <button type="button" onclick="setSubstituteReasonQuick('Pelatihan / Workshop')" class="px-2 py-0.5 text-[11px] font-bold border border-black bg-[#FAF8FE] hover:bg-brutal-yellow">Pelatihan / Workshop</button>
@@ -2380,14 +2386,93 @@
     // ==========================================
     // CRUD GURU PENGGANTI (ADMIN)
     // ==========================================
-    function populateSubstituteModalOptions() {
-      const datalist = document.getElementById("substitute-teachers-datalist");
-      if (datalist) {
-        const activeTeachers = appState.teachers.filter((t) => t.status !== "Nonaktif");
-        datalist.innerHTML = activeTeachers
-          .map((t) => `<option value="${escapeHtml(t.nama_guru)}"></option>`)
-          .join("");
+    const CUSTOM_TEACHER_VALUE = "__CUSTOM__";
+
+    function getAllAvailableTeacherNames() {
+      const seen = new Map();
+      appState.teachers
+        .filter((t) => t.status !== "Nonaktif")
+        .forEach((t) => {
+          const name = String(t.nama_guru || "").trim();
+          if (name && !seen.has(name.toLowerCase())) {
+            seen.set(name.toLowerCase(), name);
+          }
+        });
+      appState.schedules.forEach((s) => {
+        (s.daftar_guru || []).forEach((n) => {
+          const name = String(n || "").trim();
+          if (name && !seen.has(name.toLowerCase())) {
+            seen.set(name.toLowerCase(), name);
+          }
+        });
+      });
+      return Array.from(seen.values()).sort((a, b) => a.localeCompare(b, "id"));
+    }
+
+    function fillSubstituteTeacherSelect(selectId, teacherNames, placeholder, selectedValue = "") {
+      const selectEl = document.getElementById(selectId);
+      if (!selectEl) return;
+
+      const options = [`<option value="">${escapeHtml(placeholder)}</option>`];
+      const names = [...teacherNames];
+      if (selectedValue && !names.some((n) => n.toLowerCase() === selectedValue.toLowerCase())) {
+        names.unshift(selectedValue);
       }
+
+      names.forEach((name) => {
+        options.push(`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`);
+      });
+      options.push(`<option value="${CUSTOM_TEACHER_VALUE}">+ Ketik nama lain secara manual...</option>`);
+
+      selectEl.innerHTML = options.join("");
+      selectEl.value = selectedValue || "";
+    }
+
+    function toggleSubstituteCustomInput(kind) {
+      const selectId = kind === "original" ? "substitute-original-teacher" : "substitute-replacement-teacher";
+      const customId = kind === "original" ? "substitute-original-custom" : "substitute-replacement-custom";
+      const selectEl = document.getElementById(selectId);
+      const customEl = document.getElementById(customId);
+      if (!selectEl || !customEl) return;
+
+      const isCustom = selectEl.value === CUSTOM_TEACHER_VALUE;
+      customEl.classList.toggle("hidden", !isCustom);
+      customEl.required = isCustom;
+      if (isCustom) {
+        customEl.focus();
+      } else {
+        customEl.value = "";
+      }
+    }
+
+    function getSubstituteTeacherValue(kind) {
+      const selectId = kind === "original" ? "substitute-original-teacher" : "substitute-replacement-teacher";
+      const customId = kind === "original" ? "substitute-original-custom" : "substitute-replacement-custom";
+      const selectEl = document.getElementById(selectId);
+      const customEl = document.getElementById(customId);
+      if (!selectEl) return "";
+      if (selectEl.value === CUSTOM_TEACHER_VALUE) {
+        return customEl ? customEl.value.trim() : "";
+      }
+      return selectEl.value.trim();
+    }
+
+    function populateSubstituteModalOptions(selectedOriginal = "", selectedReplacement = "") {
+      const teacherNames = getAllAvailableTeacherNames();
+      fillSubstituteTeacherSelect(
+        "substitute-original-teacher",
+        teacherNames,
+        "-- Pilih Guru yang Digantikan --",
+        selectedOriginal
+      );
+      fillSubstituteTeacherSelect(
+        "substitute-replacement-teacher",
+        teacherNames,
+        "-- Pilih Guru Pengganti --",
+        selectedReplacement
+      );
+      toggleSubstituteCustomInput("original");
+      toggleSubstituteCustomInput("replacement");
     }
 
     function syncSubstituteDayFromDate() {
@@ -2411,7 +2496,6 @@
         return;
       }
 
-      populateSubstituteModalOptions();
       document.getElementById("form-substitute").reset();
       document.getElementById("substitute-id").value = idPengganti || "";
 
@@ -2421,14 +2505,14 @@
         document.getElementById("substitute-modal-title").textContent = "Edit Data Guru Pengganti";
         document.getElementById("substitute-date").value = item.tanggal || new Date().toISOString().slice(0, 10);
         document.getElementById("substitute-day").value = item.hari || appState.selectedDay;
-        document.getElementById("substitute-original-teacher").value = item.guru_awal || "";
-        document.getElementById("substitute-replacement-teacher").value = item.guru_pengganti || "";
+        populateSubstituteModalOptions(item.guru_awal || "", item.guru_pengganti || "");
         document.getElementById("substitute-reason").value = item.alasan || "";
       } else {
         document.getElementById("substitute-modal-title").textContent = "Tambah Guru Pengganti";
         const todayIso = new Date().toISOString().slice(0, 10);
         document.getElementById("substitute-date").value = todayIso;
         document.getElementById("substitute-day").value = appState.selectedDay || "Senin";
+        populateSubstituteModalOptions();
       }
 
       const modal = document.getElementById("modal-substitute");
@@ -2447,8 +2531,8 @@
       const id_pengganti = document.getElementById("substitute-id").value.trim();
       const tanggal = document.getElementById("substitute-date").value;
       const hari = document.getElementById("substitute-day").value;
-      const guru_awal = document.getElementById("substitute-original-teacher").value.trim();
-      const guru_pengganti = document.getElementById("substitute-replacement-teacher").value.trim();
+      const guru_awal = getSubstituteTeacherValue("original");
+      const guru_pengganti = getSubstituteTeacherValue("replacement");
       const alasan = document.getElementById("substitute-reason").value.trim();
 
       if (!guru_awal || !guru_pengganti || !alasan) {
